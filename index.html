@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gujarati Panchang</title>
+<meta name="claude:search" content="A Gujarati Panchang web app with a monthly calendar, daily tithi, nakshatra, yoga and karana, Choghadiya, Rahu Kaal, Hora, marriage and Vastu muhurat dates, Sade Sati status by rashi, and a yearly festival and vrat summary. Users pick a city, switch Gujarati or English, move day by day and share the day's panchang. Dark maroon and saffron look, similar to printed Gujarati panchangs and calendar apps.">
+<meta name="theme-color" content="#1a0b0e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Mukta+Vaani:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a0b0e;--bg2:#241014;--card:#2b141a;--ink:#f8ece2;--mut:#c9ab9f;--line:#4a2a30;--acc:#ff7a1a;--gold:#f5b942;--sun:#ffb02e;--good:#3fcf85;--bad:#ff5a6e;--neu:#7fb2ff}
+:root[data-theme=light]{color-scheme:light;--bg:#fff6ee;--bg2:#ffe9d6;--card:#ffffff;--ink:#2b0f14;--mut:#7a5550;--line:#f0d6c6;--acc:#d9480f;--gold:#b7791f;--sun:#f08c00;--good:#11875a;--bad:#c92a3e;--neu:#2b6cb0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Mukta Vaani","Hind Vadodara",sans-serif;line-height:1.1;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.topin{max-width:1240px;margin:auto;display:flex;gap:10px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+.logo svg{width:34px;height:34px}
+#brand{font-size:22px;color:var(--gold)}
+.top select,.top button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;cursor:pointer}
+#tabs{display:flex;gap:4px;max-width:1240px;margin:auto;padding:0 12px}
+.tab{display:flex;align-items:center;gap:6px;padding:10px 14px;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;font-weight:600;min-height:44px}
+.tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--acc);border-color:var(--acc)}
+#langb{min-width:48px;font-weight:700;color:var(--gold)}
+@media(max-width:520px){.topin{flex-wrap:nowrap;gap:6px;padding:8px 12px}.top select{max-width:42vw}.logo svg{width:28px;height:28px}#brand{font-size:18px}}
+@media(max-width:760px){#tabs{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;z-index:6}
+.tab{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;border:0;flex:1}.tab svg{width:22px;height:22px}#brand{font-size:19px}}
+</style>
+<header class="top"><div class="topin">
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="#ff7a1a"/><g stroke="#f5b942" stroke-width="2.4" stroke-linecap="round"><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M8 32l3.5-3.5M28.5 11.5L32 8"/></g></svg><h1 id="brand">ગુજરાતી પંચાંગ</h1></div>
+  <select id="city" aria-label="City"></select>
+  <button id="langb" type="button">EN</button>
+</div><nav id="tabs"></nav></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:16px}
+.dnav,.mnav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:26px;line-height:1;cursor:pointer;flex:none}
+.tb{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:700;cursor:pointer}
+.dpick{position:relative;flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:600;text-align:center;padding:0 8px;cursor:pointer}
+.dpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.mt{flex:1;text-align:center}.mt h2{font-size:26px}.mt p{margin:2px 0 0;color:var(--gold);font-weight:600}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;background:linear-gradient(135deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px}
+.vs{margin:0;color:var(--gold);font-weight:600}
+.gdate{font-size:clamp(34px,7vw,52px);color:var(--ink);margin:6px 0}
+.tname{margin:0;color:var(--mut);font-size:18px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{padding:4px 12px;border-radius:16px;font-weight:600;font-size:15px;background:var(--acc);color:#fff}
+.chip.v{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+.now{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:10px 14px;border-radius:12px;border-inline-start:5px solid}
+.now.qg{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.now.qb{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.now.qn{border-color:var(--neu);background:color-mix(in srgb,var(--neu) 14%,transparent)}
+.arc{width:100%;display:block}
+rect.qg{fill:var(--good)}rect.qb{fill:var(--bad)}rect.qn{fill:var(--neu)}
+.srss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin-top:4px}
+.srss small{display:block;color:var(--mut)}.srss b{font-size:17px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr);padding:16px}}
+</style>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.grid .card{margin:0}
+.card h3{font-size:20px;color:var(--gold);margin-bottom:8px}
+.card.good h3{color:var(--good)}.card.bad h3{color:var(--bad)}
+.r{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.r:first-of-type{border-top:0}
+.k{color:var(--mut)}.v b{font-weight:700}.v small{color:var(--mut);display:inline-block;margin-inline-start:4px}
+.then{display:block;color:var(--mut);font-size:15px}
+.lead{color:var(--mut);margin:0 0 14px}
+.note{color:var(--mut);font-size:14px;margin:12px 0 0}
+.share pre{white-space:pre-wrap;font:15px/1.5 inherit;font-family:inherit;background:var(--bg);padding:12px;border-radius:10px;margin:0 0 12px;max-height:260px;overflow:auto}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.pb{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.pb.alt{background:transparent;border:1px solid var(--good);color:var(--good)}
+</style>
+
+<style>
+.calwrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-bottom:12px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wh{text-align:center;font-weight:700;color:var(--mut);padding:6px 0;font-size:14px}.wh.sun{color:var(--bad)}
+.c{position:relative;min-height:78px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:5px 6px;text-align:start;display:flex;flex-direction:column;cursor:pointer;overflow:hidden}
+.c.e{background:transparent;border:0;cursor:default}
+.c .n{font-size:20px;font-weight:700;line-height:1.1}.c.sun .n{color:var(--bad)}
+.c .tt{font-size:12px;color:var(--mut)}
+.c .fl{font-size:11px;line-height:1.2;color:var(--acc);font-weight:600;margin-top:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c.hf{border-color:var(--acc)}
+.c.td{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+.c.sel{outline:2px solid var(--gold);outline-offset:-2px}
+.c i{position:absolute;top:6px;right:6px}
+i.fm,i.nm,i.ek,i.hfk{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+i.fm{background:var(--sun);box-shadow:0 0 8px var(--sun)}i.nm{background:var(--bg);border:2px solid var(--mut)}i.ek{background:var(--good);width:8px;height:8px}i.hfk{border:2px solid var(--acc);border-radius:3px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mut);font-size:14px;margin-bottom:16px}.legend span{display:flex;align-items:center;gap:6px}
+.mini .big{font-size:20px;font-weight:700;margin:4px 0 6px}
+.mini .pb{margin-top:12px;width:100%;justify-content:center}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--mut);margin-bottom:6px}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.flist{list-style:none;margin:0;padding:0}
+.flist li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.flist li.f span:last-child{font-weight:700;color:var(--ink)}.flist li.v span:last-child{color:var(--mut)}
+.fd{font-weight:700;color:var(--acc);background:none;border:0;padding:0;text-align:start;cursor:pointer;min-height:32px}.fd small{color:var(--mut);font-weight:400}
+.fyear{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}.fyear .card{margin:0}
+@media(max-width:900px){.calwrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.c{min-height:62px;padding:4px}.c .n{font-size:17px}.c .tt{font-size:11px}.c .fl{display:none}.c.hf{border-width:2px}.cal{gap:3px}}
+</style>
+
+<style>
+.cho{list-style:none;margin:0;padding:0}
+.cho li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;border-radius:10px;margin-top:6px;border-inline-start:5px solid}
+.cho li.qg{border-color:var(--good);background:color-mix(in srgb,var(--good) 9%,transparent)}
+.cho li.qb{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.cho li.qn{border-color:var(--neu);background:color-mix(in srgb,var(--neu) 9%,transparent)}
+.cho li.cur{box-shadow:0 0 0 2px var(--gold)}
+.cn{font-weight:700;font-size:18px}.cn em{font-style:normal;font-size:13px;background:var(--gold);color:#2b0f14;border-radius:8px;padding:1px 8px;margin-inline-start:6px}
+.ct{grid-column:1}.cq{grid-row:1/3;grid-column:2;align-self:center;font-size:14px;font-weight:600}
+.qg .cq{color:var(--good)}.qb .cq{color:var(--bad)}.qn .cq{color:var(--neu)}
+.tl{display:grid;grid-template-columns:9em minmax(0,1fr) 11.5em;gap:10px;align-items:center;padding:6px 0}
+.tlb{position:relative;height:14px;border-radius:7px;background:var(--bg)}
+.tlb i{position:absolute;top:0;bottom:0;border-radius:7px;min-width:4px}.tlb i.g{background:var(--good)}.tlb i.b{background:var(--bad)}
+.tlv{font-size:14px;text-align:end}
+.tlscale{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-inline:calc(9em + 10px) calc(11.5em + 10px);gap:6px}
+.hora{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px}
+.hora .h{padding:8px 10px;border-radius:10px;background:var(--bg);display:flex;flex-direction:column}
+.hora .h small{color:var(--mut);font-size:13px}.hora .h.cur{box-shadow:0 0 0 2px var(--gold)}
+.card h4{margin:10px 0 6px;color:var(--mut);font-size:15px}
+.hora{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+@media(max-width:640px){.tl{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.tlb{grid-column:1/3;grid-row:2}.tlscale{margin:0}}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,380px)}
+dialog::backdrop{background:#0009}
+dialog label{display:block;margin-top:10px;color:var(--mut)}dialog input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+dialog .btns{margin-top:16px}.err{color:var(--bad);min-height:1em;margin:6px 0 0}
+footer{max-width:1240px;margin:auto;padding:8px 16px 20px;color:var(--mut);font-size:13px}
+</style>
+<style>
+:root{--viv:#ff6fae;--gri:#2ec4b6;--bho:#d79b5e}
+:root[data-theme=light]{--viv:#d6336c;--gri:#0c8599;--bho:#a0612a}
+.sub{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.sg{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.sg.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg .m-vivah.on{background:var(--viv);border-color:var(--viv)}.seg .m-griha.on{background:var(--gri);border-color:var(--gri)}.seg .m-bhoomi.on{background:var(--bho);border-color:var(--bho)}
+.dots{display:flex;gap:3px;margin-top:auto;padding-top:3px}.c .dots i{position:static}
+i.d-vivah,i.d-griha,i.d-bhoomi{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+i.d-vivah{background:var(--viv)}i.d-griha{background:var(--gri)}i.d-bhoomi{background:var(--bho);border-radius:2px}
+.mtag{font-style:normal;font-size:13px;font-weight:700;padding:2px 9px;border-radius:10px;display:inline-block;margin:2px 2px 2px 0;color:#1a0b0e}
+.mtag.m-vivah{background:var(--viv)}.mtag.m-griha{background:var(--gri)}.mtag.m-bhoomi{background:var(--bho)}
+.mx{display:block;color:var(--mut);font-size:13px}
+.flist.mu li{align-items:start}
+.blks{display:grid;gap:8px}.bk{display:grid;grid-template-columns:10em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--line)}.bk span{color:var(--mut)}
+@media(max-width:520px){.bk{grid-template-columns:minmax(0,1fr)}}
+.satl{margin:4px 0 0;color:var(--mut);font-size:14px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px}
+.rb{min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 12px;cursor:pointer;text-align:start}
+.rb b{font-size:18px}.rb small{color:var(--mut);font-size:13px}
+.rb.ss{border-color:var(--bad)}.rb.kantak,.rb.ashtam{border-color:var(--gold)}
+.rb.on{background:var(--acc);border-color:var(--acc);color:#fff}.rb.on small{color:#fff}
+.wheel{width:100%;max-width:320px;display:block;margin:auto}.wheel text{font-size:13px;fill:var(--ink);font-family:inherit}.wheel .wc{font-size:16px;font-weight:700;fill:var(--gold)}
+.w-f{fill:var(--card);stroke:var(--line)}.w-ss{fill:color-mix(in srgb,var(--bad) 45%,var(--card));stroke:var(--line)}.w-dh{fill:color-mix(in srgb,var(--gold) 40%,var(--card));stroke:var(--line)}
+i.lg{display:inline-block;width:14px;height:14px;border-radius:3px}i.lg.w-ss{background:color-mix(in srgb,var(--bad) 45%,var(--card))}i.lg.w-dh{background:color-mix(in srgb,var(--gold) 40%,var(--card))}
+.sat-hero .legend{justify-content:center;margin:8px 0 0}
+.gdate.sm{font-size:clamp(24px,5vw,36px)}
+.sat.ss{border-color:var(--bad)}.sat.kantak,.sat.ashtam{border-color:var(--gold)}.sat.free{border-color:var(--good)}
+.ph{margin:4px 0 12px;padding-inline-start:20px}.ph li{margin:4px 0}
+.vtab table{width:100%;border-collapse:collapse}
+.vtab th,.vtab td{padding:9px 8px;border-top:1px solid var(--line);text-align:start;vertical-align:top}
+.vtab thead th{color:var(--gold);font-size:15px;border-top:0}
+.vtab tbody th{color:var(--ink);font-weight:700;white-space:nowrap}
+.vn{display:block;font-size:13px;color:var(--mut)}
+.vtab .btns{margin-top:12px}
+.info{margin:0;padding-inline-start:20px}.info li{margin:6px 0}
+@media(max-width:760px){.tab{font-size:11px;padding:6px 2px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:2px solid var(--line)}.stack td,.stack tbody th{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before,.stack tbody th::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-weight:400}.stack tbody th{font-size:18px;color:var(--gold)}}
+</style>
+<main id="main"><p class="lead">પંચાંગ તૈયાર થાય છે…</p></main>
+<footer id="foot"></footer>
+<dialog id="dlg"><form method="dialog" id="dlgb" onsubmit="event.preventDefault()"></form></dialog>
+<script>
+{
+// ===== Panchang astronomy engine (Lahiri ayanamsa, Meeus algorithms) =====
+const R = Math.PI / 180, DT = 69 / 86400;
+const nrm = x => ((x % 360) + 360) % 360;
+const jdCivil = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5 + 2440587.5;
+const jdToMs = jd => (jd - 2440587.5) * 864e5;
+
+function nut(T) { const om = (125.04452 - 1934.136261 * T) * R, L = (280.4665 + 36000.7698 * T) * R; return (-17.2 * Math.sin(om) - 1.32 * Math.sin(2 * L)) / 3600; }
+function sunLong(jd) {
+  const T = (jd + DT - 2451545) / 36525;
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+  const M = (357.52911 + 35999.05029 * T - 0.0001537 * T * T) * R;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M) + (0.019993 - 0.000101 * T) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+  return nrm(L0 + C - 0.00569 + nut(T));
+}
+const MT = [[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487]];
+function moonLong(jd) {
+  const T = (jd + DT - 2451545) / 36525;
+  const Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T * T;
+  const D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T * T;
+  const M = 357.5291092 + 35999.0502909 * T;
+  const Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T * T;
+  const F = 93.272095 + 483202.0175233 * T - 0.0036539 * T * T;
+  const E = 1 - 0.002516 * T - 0.0000074 * T * T;
+  let s = 0;
+  for (const [d, m, mp, f, c] of MT) {
+    let v = c * Math.sin((d * D + m * M + mp * Mp + f * F) * R);
+    if (m) v *= Math.abs(m) === 1 ? E : E * E;
+    s += v;
+  }
+  s += 3958 * Math.sin((119.75 + 131.849 * T) * R) + 1962 * Math.sin((Lp - F) * R) + 318 * Math.sin((53.09 + 479264.29 * T) * R);
+  return nrm(Lp + s / 1e6 + nut(T));
+}
+const ayan = jd => 23.857 + (jd - 2451545) / 365.25 * 0.0139694 + nut((jd - 2451545) / 36525);
+const sidSun = jd => nrm(sunLong(jd) - ayan(jd));
+const sidMoon = jd => nrm(moonLong(jd) - ayan(jd));
+const elong = jd => nrm(moonLong(jd) - sunLong(jd));
+
+const tithiIdx = jd => Math.floor(elong(jd) / 12);
+const karIdx = jd => Math.floor(elong(jd) / 6);
+const nakIdx = jd => Math.floor(sidMoon(jd) / (360 / 27));
+const yogIdx = jd => Math.floor(nrm(sidSun(jd) + sidMoon(jd)) / (360 / 27));
+const rasIdx = jd => Math.floor(sidMoon(jd) / 30);
+const sunRas = jd => Math.floor(sidSun(jd) / 30);
+
+function sunEvent(y, m, d, lat, lon, tz, rise) {
+  let jd = jdCivil(y, m, d) - tz / 24 + (rise ? 0.25 : 0.75);
+  for (let i = 0; i < 6; i++) {
+    const T = (jd - 2451545) / 36525, lam = sunLong(jd) * R, eps = (23.4393 - 0.013 * T) * R;
+    const ra = nrm(Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)) / R), dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+    const gmst = nrm(280.46061837 + 360.98564736629 * (jd - 2451545));
+    let lha = nrm(gmst + lon - ra); if (lha > 180) lha -= 360;
+    const ch = (Math.sin(-0.833 * R) - Math.sin(lat * R) * Math.sin(dec)) / (Math.cos(lat * R) * Math.cos(dec));
+    if (Math.abs(ch) > 1) return null;
+    const h0 = Math.acos(ch) / R;
+    let df = (rise ? -h0 : h0) - lha; df = ((df + 540) % 360) - 180;
+    jd += df / 360.98564736629;
+  }
+  return jd;
+}
+function findChange(fn, t0, step = 1 / 24, max = 3) {
+  const i0 = fn(t0); let a = t0, b = null;
+  for (let t = t0 + step; t <= t0 + max; t += step) { if (fn(t) !== i0) { b = t; break; } a = t; }
+  if (b === null) return null;
+  for (let k = 0; k < 22; k++) { const c = (a + b) / 2; if (fn(c) === i0) a = c; else b = c; }
+  return b;
+}
+function newMoon(jd, dir) {
+  let t = dir < 0 ? jd - elong(jd) / 12.19 : jd + (360 - elong(jd)) / 12.19;
+  for (let i = 0; i < 8; i++) { let e = elong(t); if (e > 180) e -= 360; t -= e / 12.19; }
+  return t;
+}
+const mcache = new Map();
+function lunarMonth(jd) {
+  const p = newMoon(jd, -1), key = Math.round(p * 10);
+  if (mcache.has(key)) return mcache.get(key);
+  const n = newMoon(p + 15, 1), s1 = sunRas(p), s2 = sunRas(n);
+  const idx = (s1 + 1) % 12, dt = new Date(jdToMs(p));
+  const Y = dt.getUTCFullYear(), mo = dt.getUTCMonth() + 1;
+  const cy = (mo <= 3 && idx >= 9) ? Y - 1 : Y;
+  const r = { idx, adhik: s1 === s2, vs: cy + (idx >= 7 ? 57 : 56), shaka: cy - 78, start: p, end: n };
+  mcache.set(key, r); return r;
+}
+
+const dcache = new Map();
+function dayData(y, m, d, loc) {
+  const key = `${y}-${m}-${d}-${loc.lat}-${loc.lon}-${loc.tz}`;
+  if (dcache.has(key)) return dcache.get(key);
+  const sr = sunEvent(y, m, d, loc.lat, loc.lon, loc.tz, 1), ss = sunEvent(y, m, d, loc.lat, loc.lon, loc.tz, 0);
+  const nx = new Date(Date.UTC(y, m - 1, d + 1)), pv = new Date(Date.UTC(y, m - 1, d - 1));
+  const nsr = sunEvent(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate(), loc.lat, loc.lon, loc.tz, 1);
+  const psr = sunEvent(pv.getUTCFullYear(), pv.getUTCMonth() + 1, pv.getUTCDate(), loc.lat, loc.lon, loc.tz, 1);
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const seq = (fn, n) => { const out = []; let t = sr; for (let i = 0; i < n; i++) { const idx = fn(t), e = findChange(fn, t + 1e-6); out.push({ idx, end: e }); if (!e || e >= nsr) break; t = e; } return out; };
+  const ti = tithiIdx(sr), pti = tithiIdx(psr);
+  const r = {
+    y, m, d, wd, sr, ss, nsr, ti, pti,
+    tithi: seq(tithiIdx, 3), nak: seq(nakIdx, 3), yoga: seq(yogIdx, 3), kar: seq(karIdx, 4), ras: seq(rasIdx, 2),
+    sunRas: sunRas(sr), sankranti: sunRas(nsr) !== sunRas(sr) ? { to: sunRas(nsr), at: findChange(sunRas, sr) } : null,
+    month: lunarMonth(sr), pmonth: lunarMonth(psr), sidSun: sidSun(sr), sidMoon: sidMoon(sr)
+  };
+  dcache.set(key, r); return r;
+}
+// ===== Planets (JPL approximate Keplerian elements, J2000 ecliptic) =====
+const EL = {
+  E: [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668, 100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0],
+  V: [0.72333566, 0.0000039, 0.00677672, -0.00004107, 3.39467605, -0.0007889, 181.9790995, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418],
+  J: [5.202887, -0.00011607, 0.04838624, -0.00013253, 1.30439695, -0.00183714, 34.39644051, 3034.74612775, 14.72847983, 0.21252668, 100.47390909, 0.20469106],
+  S: [9.53667594, -0.0012506, 0.05386179, -0.00050991, 2.48599187, 0.00193609, 49.95424423, 1222.49362201, 92.59887831, -0.41897216, 113.66242448, -0.28867794]
+};
+function helio(p, T) {
+  const q = EL[p], a = q[0] + q[1] * T, e = q[2] + q[3] * T, I = (q[4] + q[5] * T) * R, L = q[6] + q[7] * T, w = q[8] + q[9] * T, O = (q[10] + q[11] * T) * R;
+  const M = nrm(L - w) * R, om = (w - q[10] - q[11] * T) * R;
+  let E = M + e * Math.sin(M); for (let i = 0; i < 6; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const x1 = a * (Math.cos(E) - e), y1 = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const co = Math.cos(om), so = Math.sin(om), cO = Math.cos(O), sO = Math.sin(O), cI = Math.cos(I);
+  return [(co * cO - so * sO * cI) * x1 + (-so * cO - co * sO * cI) * y1, (co * sO + so * cO * cI) * x1 + (-so * sO + co * cO * cI) * y1];
+}
+function planetLong(p, jd) {
+  const T = (jd + DT - 2451545) / 36525, e = helio('E', T), b = helio(p, T);
+  return nrm(Math.atan2(b[1] - e[1], b[0] - e[0]) / R + 1.396971 * T + nut(T));
+}
+const sidPlanet = (p, jd) => nrm(planetLong(p, jd) - ayan(jd));
+const planetSign = (p, jd) => Math.floor(sidPlanet(p, jd) / 30);
+const sunSep = (p, jd) => { const d = Math.abs(planetLong(p, jd) - sunLong(jd)) % 360; return d > 180 ? 360 - d : d; };
+const icache = {};
+function transits(p, y0 = 1990, y1 = 2076) {
+  if (icache[p]) return icache[p];
+  const step = p === 'S' ? 4 : 2, out = []; let t = jdCivil(y0, 1, 1), s = planetSign(p, t), st = t;
+  for (const end = jdCivil(y1, 1, 1); t < end; t += step) {
+    const s2 = planetSign(p, t + step);
+    if (s2 !== s) { const at = findChange(x => planetSign(p, x), t, step / 8, step * 1.5) || t + step; out.push({ s: st, e: at, sign: s }); st = at; s = s2; }
+  }
+  out.push({ s: st, e: t, sign: s });
+  return (icache[p] = out);
+}
+if (typeof module !== 'undefined') module.exports = { dayData, jdToMs, sunEvent, tithiIdx, lunarMonth, jdCivil, newMoon, transits, sidPlanet, sunSep };
+// ===== Data tables =====
+const GU = {
+  months: ['ચૈત્ર','વૈશાખ','જેઠ','અષાઢ','શ્રાવણ','ભાદરવો','આસો','કારતક','માગશર','પોષ','મહા','ફાગણ'],
+  tithi: ['પડવો','બીજ','ત્રીજ','ચોથ','પાંચમ','છઠ','સાતમ','આઠમ','નોમ','દશમ','અગિયારસ','બારસ','તેરસ','ચૌદસ','પૂનમ'],
+  nak: ['અશ્વિની','ભરણી','કૃત્તિકા','રોહિણી','મૃગશીર્ષ','આર્દ્રા','પુનર્વસુ','પુષ્ય','આશ્લેષા','મઘા','પૂર્વા ફાલ્ગુની','ઉત્તરા ફાલ્ગુની','હસ્ત','ચિત્રા','સ્વાતિ','વિશાખા','અનુરાધા','જ્યેષ્ઠા','મૂળ','પૂર્વાષાઢા','ઉત્તરાષાઢા','શ્રવણ','ધનિષ્ઠા','શતભિષા','પૂર્વાભાદ્રપદ','ઉત્તરાભાદ્રપદ','રેવતી'],
+  yoga: ['વિષ્કુંભ','પ્રીતિ','આયુષ્માન','સૌભાગ્ય','શોભન','અતિગંડ','સુકર્મા','ધૃતિ','શૂળ','ગંડ','વૃદ્ધિ','ધ્રુવ','વ્યાઘાત','હર્ષણ','વજ્ર','સિદ્ધિ','વ્યતિપાત','વરીયાન','પરિઘ','શિવ','સિદ્ધ','સાધ્ય','શુભ','શુક્લ','બ્રહ્મ','ઇન્દ્ર','વૈધૃતિ'],
+  kar: ['બવ','બાલવ','કૌલવ','તૈતિલ','ગર','વણિજ','વિષ્ટિ (ભદ્રા)','શકુની','ચતુષ્પદ','નાગ','કિંસ્તુઘ્ન'],
+  ras: ['મેષ','વૃષભ','મિથુન','કર્ક','સિંહ','કન્યા','તુલા','વૃશ્ચિક','ધન','મકર','કુંભ','મીન'],
+  wd: ['રવિવાર','સોમવાર','મંગળવાર','બુધવાર','ગુરુવાર','શુક્રવાર','શનિવાર'],
+  wds: ['રવિ','સોમ','મંગળ','બુધ','ગુરુ','શુક્ર','શનિ'],
+  gm: ['જાન્યુઆરી','ફેબ્રુઆરી','માર્ચ','એપ્રિલ','મે','જૂન','જુલાઈ','ઓગસ્ટ','સપ્ટેમ્બર','ઓક્ટોબર','નવેમ્બર','ડિસેમ્બર'],
+  cho: ['ઉદ્વેગ','ચલ','લાભ','અમૃત','કાળ','શુભ','રોગ'],
+  pl: ['સૂર્ય','શુક્ર','બુધ','ચંદ્ર','શનિ','ગુરુ','મંગળ'],
+  ritu: ['વસંત','ગ્રીષ્મ','વર્ષા','શરદ','હેમંત','શિશિર'],
+  dir: ['પશ્ચિમ','પૂર્વ','ઉત્તર','ઉત્તર','દક્ષિણ','પશ્ચિમ','પૂર્વ'],
+  sud: 'સુદ', vad: 'વદ', amas: 'અમાસ', adhik: 'અધિક'
+};
+const EN = {
+  months: ['Chaitra','Vaishakh','Jeth','Ashadh','Shravan','Bhadarvo','Aso','Kartak','Magshar','Posh','Maha','Fagan'],
+  tithi: ['Padvo','Bij','Trij','Choth','Pancham','Chhath','Satam','Atham','Nom','Dasham','Agiyaras','Baras','Teras','Chaudas','Punam'],
+  nak: ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishtha','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'],
+  yoga: ['Vishkumbha','Priti','Ayushman','Saubhagya','Shobhana','Atiganda','Sukarma','Dhriti','Shula','Ganda','Vriddhi','Dhruva','Vyaghata','Harshana','Vajra','Siddhi','Vyatipata','Variyana','Parigha','Shiva','Siddha','Sadhya','Shubha','Shukla','Brahma','Indra','Vaidhriti'],
+  kar: ['Bava','Balava','Kaulava','Taitila','Gara','Vanija','Vishti (Bhadra)','Shakuni','Chatushpada','Naga','Kimstughna'],
+  ras: ['Mesh','Vrishabh','Mithun','Kark','Sinh','Kanya','Tula','Vrishchik','Dhan','Makar','Kumbh','Meen'],
+  wd: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+  wds: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+  gm: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+  cho: ['Udveg','Char','Labh','Amrit','Kaal','Shubh','Rog'],
+  pl: ['Sun','Venus','Mercury','Moon','Saturn','Jupiter','Mars'],
+  ritu: ['Vasant','Grishma','Varsha','Sharad','Hemant','Shishir'],
+  dir: ['West','East','North','North','South','West','East'],
+  sud: 'Sud', vad: 'Vad', amas: 'Amas', adhik: 'Adhik'
+};
+const UI = {
+  gu: { today:'આજ', cal:'કેલેન્ડર', cho:'ચોઘડિયા', muh:'મુહૂર્ત', fest:'તહેવાર', tithi:'તિથિ', nak:'નક્ષત્ર', yoga:'યોગ', kar:'કરણ', var:'વાર', sr:'સૂર્યોદય', ss:'સૂર્યાસ્ત', mr:'ચંદ્ર રાશિ', sunr:'સૂર્ય રાશિ', ritu:'ઋતુ', ayana:'અયન', ut:'ઉત્તરાયણ', dk:'દક્ષિણાયન', vs:'વિક્રમ સંવત', shaka:'શક સંવત', upto:'સુધી', then:'પછી', rahu:'રાહુ કાળ', yama:'યમઘંટ', gulika:'ગુલિક કાળ', abhi:'અભિજિત મુહૂર્ત', brahma:'બ્રહ્મ મુહૂર્ત', vijay:'વિજય મુહૂર્ત', godh:'ગોધૂલિ મુહૂર્ત', day:'દિવસના ચોઘડિયા', night:'રાત્રિના ચોઘડિયા', hora:'હોરા', good:'શુભ', bad:'અશુભ', neutral:'સામાન્ય', now:'હાલ', shubh:'શુભ સમય', ashubh:'ટાળવાનો સમય', alerts:'વિશેષ', panchak:'પંચક ચાલુ', bhadra:'ભદ્રા', disha:'દિશા શૂળ', nofest:'આજે કોઈ મુખ્ય તહેવાર નથી', copy:'કૉપી કરો', copied:'કૉપી થયું', wa:'WhatsApp પર મોકલો', details:'પૂરું પંચાંગ જુઓ', festY:'તહેવાર અને વ્રત', allv:'વ્રત પણ બતાવો', loading:'ગણતરી ચાલે છે', place:'સ્થળ', custom:'બીજું સ્થળ', save:'સાચવો', lat:'અક્ષાંશ', lon:'રેખાંશ', tz:'સમય ઝોન (કલાક)', name:'નામ', note:'સૂર્યોદય આધારિત તિથિ, લાહિરી અયનાંશ. ધાર્મિક વિધિ માટે સ્થાનિક પંડિતની સલાહ લેવી.', daylen:'દિનમાન', sank:'સંક્રાંતિ', wedno:'બુધવારે અભિજિત ટાળવું', of:'માસ', month:'માસ', paksha:'પક્ષ', nightc:'રાત્રિ', dayc:'દિવસ', ends:'સમાપ્તિ', nextday:'+૧' },
+  en: { today:'Today', cal:'Calendar', cho:'Choghadiya', muh:'Muhurat', fest:'Festivals', tithi:'Tithi', nak:'Nakshatra', yoga:'Yoga', kar:'Karana', var:'Vaar', sr:'Sunrise', ss:'Sunset', mr:'Moon sign', sunr:'Sun sign', ritu:'Ritu', ayana:'Ayana', ut:'Uttarayan', dk:'Dakshinayan', vs:'Vikram Samvat', shaka:'Shaka Samvat', upto:'till', then:'then', rahu:'Rahu Kaal', yama:'Yamaganda', gulika:'Gulika Kaal', abhi:'Abhijit Muhurat', brahma:'Brahma Muhurat', vijay:'Vijay Muhurat', godh:'Godhuli Muhurat', day:'Day Choghadiya', night:'Night Choghadiya', hora:'Hora', good:'Good', bad:'Avoid', neutral:'Neutral', now:'Now', shubh:'Auspicious times', ashubh:'Times to avoid', alerts:'Notes', panchak:'Panchak in effect', bhadra:'Bhadra', disha:'Disha Shool', nofest:'No major festival today', copy:'Copy', copied:'Copied', wa:'Send on WhatsApp', details:'Open full panchang', festY:'Festivals and vrats', allv:'Show vrats too', loading:'Calculating', place:'Place', custom:'Other place', save:'Save', lat:'Latitude', lon:'Longitude', tz:'Time zone (hours)', name:'Name', note:'Sunrise-based tithi, Lahiri ayanamsa. Confirm with your local priest for rituals.', daylen:'Day length', sank:'Sankranti', wedno:'Avoid Abhijit on Wednesday', of:'month', month:'Month', paksha:'Paksha', nightc:'Night', dayc:'Day', ends:'ends', nextday:'+1' }
+};
+const CHOQ = ['b','n','g','g','b','g','b']; // quality per choghadiya
+const CITIES = [
+  ['Ahmedabad','અમદાવાદ',23.0225,72.5714,5.5],['Surat','સુરત',21.1702,72.8311,5.5],['Vadodara','વડોદરા',22.3072,73.1812,5.5],
+  ['Rajkot','રાજકોટ',22.3039,70.8022,5.5],['Gandhinagar','ગાંધીનગર',23.2156,72.6369,5.5],['Bhavnagar','ભાવનગર',21.7645,72.1519,5.5],
+  ['Jamnagar','જામનગર',22.4707,70.0577,5.5],['Junagadh','જૂનાગઢ',21.5222,70.4579,5.5],['Bhuj','ભુજ',23.242,69.6669,5.5],
+  ['Anand','આણંદ',22.5645,72.9289,5.5],['Mehsana','મહેસાણા',23.588,72.3693,5.5],['Navsari','નવસારી',20.9467,72.952,5.5],
+  ['Valsad','વલસાડ',20.5992,72.9342,5.5],['Porbandar','પોરબંદર',21.6417,69.6293,5.5],['Dwarka','દ્વારકા',22.2394,68.9678,5.5],
+  ['Somnath','સોમનાથ',20.888,70.4013,5.5],['Mumbai','મુંબઈ',19.076,72.8777,5.5],['Pune','પુણે',18.5204,73.8567,5.5],
+  ['Delhi','દિલ્હી',28.6139,77.209,5.5],['Bengaluru','બેંગલુરુ',12.9716,77.5946,5.5],['Kolkata','કોલકાતા',22.5726,88.3639,5.5],
+  ['Chennai','ચેન્નઈ',13.0827,80.2707,5.5],['Jaipur','જયપુર',26.9124,75.7873,5.5],['Indore','ઇન્દોર',22.7196,75.8577,5.5]
+];
+// [lunar month idx (Chaitra=0, -1 any), tithi idx (Sud1=0..Punam=14, Vad1=15..Amas=29), time point, gu, en, type f=festival v=vrat]
+const RULES = [
+  [7,0,'sr','બેસતું વર્ષ (નૂતન વર્ષ)','Gujarati New Year','f'],[7,1,'sr','ભાઈબીજ','Bhai Beej','f'],[7,4,'sr','લાભ પાંચમ','Labh Pancham','f'],
+  [7,10,'sr','દેવ ઊઠી અગિયારસ','Dev Uthi Ekadashi','f'],[7,14,'sr','દેવ દિવાળી – કાર્તિકી પૂનમ','Dev Diwali','f'],
+  [8,14,'sr','દત્ત જયંતી','Datta Jayanti','f'],[9,14,'sr','પોષી પૂનમ','Poshi Punam','f'],
+  [10,4,'sr','વસંત પંચમી','Vasant Panchami','f'],[10,28,'nt','મહા શિવરાત્રી','Maha Shivratri','f'],
+  [11,14,'ss','હોળી – હોલિકા દહન','Holi (Holika Dahan)','f'],[11,15,'sr','ધુળેટી','Dhuleti','f'],
+  [0,0,'sr','ચૈત્રી નવરાત્રી આરંભ – ગુડી પડવો','Chaitra Navratri / Gudi Padwa','f'],[0,8,'md','રામ નવમી','Ram Navami','f'],[0,14,'sr','હનુમાન જયંતી','Hanuman Jayanti','f'],
+  [1,2,'sr','અખાત્રીજ','Akha Trij','f'],[1,13,'ss','નૃસિંહ જયંતી','Narasimha Jayanti','f'],[1,14,'sr','બુદ્ધ પૂર્ણિમા','Buddha Purnima','f'],
+  [2,10,'sr','નિર્જળા એકાદશી','Nirjala Ekadashi','f'],[2,14,'sr','વટ સાવિત્રી પૂનમ','Vat Savitri Punam','f'],
+  [3,1,'sr','અષાઢી બીજ – રથયાત્રા','Ashadhi Bij – Rath Yatra','f'],[3,10,'sr','દેવપોઢી અગિયારસ','Devpodhi Ekadashi','f'],[3,14,'sr','ગુરુ પૂર્ણિમા','Guru Purnima','f'],
+  [4,14,'sr','રક્ષાબંધન','Raksha Bandhan','f'],[4,18,'sr','બોળ ચોથ','Bol Choth','f'],[4,19,'sr','નાગ પાંચમ','Nag Pancham','f'],
+  [4,20,'sr','રાંધણ છઠ','Randhan Chhath','f'],[4,21,'sr','શીતળા સાતમ','Shitala Satam','f'],[4,22,'nt','જન્માષ્ટમી','Janmashtami','f'],
+  [5,3,'md','ગણેશ ચતુર્થી','Ganesh Chaturthi','f'],[5,4,'sr','ઋષિ પંચમી','Rishi Panchami','f'],[5,13,'sr','અનંત ચતુર્દશી','Anant Chaturdashi','f'],
+  [5,15,'sr','શ્રાદ્ધ પક્ષ આરંભ','Shraddh Paksha begins','f'],[5,29,'sr','સર્વપિતૃ અમાસ','Sarvapitru Amas','f'],
+  [6,0,'sr','નવરાત્રી આરંભ – ઘટસ્થાપન','Navratri begins','f'],[6,7,'sr','દુર્ગાષ્ટમી','Durga Ashtami','f'],[6,9,'md','દશેરા – વિજયાદશમી','Dussehra','f'],
+  [6,14,'ss','શરદ પૂનમ','Sharad Punam','f'],[6,26,'sr','વાઘ બારસ','Vagh Baras','f'],[6,27,'ss','ધનતેરસ','Dhanteras','f'],
+  [6,28,'sr','કાળી ચૌદસ','Kali Chaudas','f'],[6,29,'ss','દિવાળી','Diwali','f'],
+  [-1,10,'sr','એકાદશી','Ekadashi','v'],[-1,25,'sr','એકાદશી','Ekadashi','v'],[-1,14,'sr','પૂનમ','Punam','v'],[-1,29,'sr','અમાસ','Amas','v'],
+  [-1,18,'ss','સંકષ્ટ ચતુર્થી','Sankashti Chaturthi','v'],[-1,12,'ss','પ્રદોષ','Pradosh','v'],[-1,27,'ss','પ્રદોષ','Pradosh','v']
+];
+
+// ===== State =====
+const S = { lang: 'gu', city: 0, custom: null, view: 'today', date: null, vrat: true, cm: null, rashi: null };
+try { Object.assign(S, JSON.parse(localStorage.getItem('gp-settings') || '{}')); } catch (e) {}
+const saveS = () => { try { localStorage.setItem('gp-settings', JSON.stringify({ lang: S.lang, city: S.city, custom: S.custom, vrat: S.vrat, rashi: S.rashi })); } catch (e) {} };
+const loc = () => { if (S.city === -1 && S.custom) return S.custom; const c = CITIES[S.city] || CITIES[0]; return { name: c[0], gname: c[1], lat: c[2], lon: c[3], tz: c[4] }; };
+const T = () => S.lang === 'gu' ? GU : EN, U = () => UI[S.lang];
+const num = s => S.lang === 'gu' ? String(s).replace(/\d/g, d => '૦૧૨૩૪૫૬૭૮૯'[d]) : String(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+function todayLocal() { const L = loc(), dt = new Date(Date.now() + L.tz * 36e5); return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()]; }
+const addDays = ([y, m, d], n) => { const t = new Date(Date.UTC(y, m - 1, d + n)); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; };
+const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+function tm(jd, base) {
+  if (jd == null) return '—';
+  const L = loc(), dt = new Date(jdToMs(jd) + L.tz * 36e5);
+  let h = dt.getUTCHours(), mi = dt.getUTCMinutes(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  let s = `${pad(h)}:${pad(mi)} ${ap}`;
+  if (base) { const b = new Date(Date.UTC(base[0], base[1] - 1, base[2])); const dd = Math.round((Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate()) - b) / 864e5); if (dd > 0) s += ` (${UI[S.lang].nextday})`; }
+  return num(s);
+}
+const nowJd = () => Date.now() / 864e5 + 2440587.5;
+function tithiName(ti, short) {
+  const t = T(), pk = ti < 15 ? t.sud : t.vad, n = ti % 15;
+  if (ti === 29) return short ? num(30) : t.amas;
+  if (ti === 14) return short ? num(15) : `${t.sud} ${num(15)} – ${t.tithi[14]}`;
+  return short ? `${ti < 15 ? (S.lang === 'gu' ? 'સુ' : 'S') : (S.lang === 'gu' ? 'વ' : 'V')} ${num(n + 1)}` : `${pk} ${num(n + 1)} – ${t.tithi[n]}`;
+}
+const karName = k => { const t = T().kar; if (k === 0) return t[10]; if (k >= 57) return t[k - 50]; return t[(k - 1) % 7]; };
+const isVishti = k => k > 0 && k < 57 && (k - 1) % 7 === 6;
+const monthName = (mo, full) => `${mo.adhik ? T().adhik + ' ' : ''}${T().months[mo.idx]}`;
+
+// light per-day data for festival rules
+const lcache = new Map();
+function lite(y, m, d) {
+  const L = loc(), k = `${y}-${m}-${d}-${L.lat}-${L.lon}-${L.tz}`;
+  if (lcache.has(k)) return lcache.get(k);
+  const sr = sunEvent(y, m, d, L.lat, L.lon, L.tz, 1), ss = sunEvent(y, m, d, L.lat, L.lon, L.tz, 0);
+  const n = addDays([y, m, d], 1), nsr = sunEvent(n[0], n[1], n[2], L.lat, L.lon, L.tz, 1);
+  const j = { sr, md: (sr + ss) / 2, ss, nt: (ss + nsr) / 2 };
+  const t = { sr: tithiIdx(sr), md: tithiIdx(j.md), ss: tithiIdx(ss), nt: tithiIdx(j.nt) };
+  const r = { j, t, s1: Math.floor(sidSun(sr) / 30), s2: Math.floor(sidSun(nsr) / 30), sr, nsr };
+  lcache.set(k, r); return r;
+}
+function festOn(dt) {
+  const A = lite(...dt), B = lite(...addDays(dt, -1)), out = [];
+  for (const r of RULES) {
+    const [mi, t, pt] = r, ta = A.t[pt], tb = B.t[pt];
+    let hit = ta === t && tb !== t, jd = A.j[pt];
+    if (!hit && ta === (t + 1) % 30 && tb === (t + 29) % 30) { hit = true; if (t === 29) jd -= 1; }
+    if (!hit) continue;
+    if (mi >= 0) { const lm = lunarMonth(jd); if (lm.idx !== mi || lm.adhik) continue; }
+    out.push({ gu: r[3], en: r[4], type: r[5] });
+  }
+  if (A.s1 !== A.s2) {
+    if (A.s2 === 9) out.unshift({ gu: 'મકર સંક્રાંતિ – ઉત્તરાયણ', en: 'Makar Sankranti – Uttarayan', type: 'f' });
+    else out.push({ gu: `${GU.ras[A.s2]} ${UI.gu.sank}`, en: `${EN.ras[A.s2]} ${UI.en.sank}`, type: 'v' });
+  }
+  // drop vrat duplicates when a festival on the same day already says it
+  return out.filter((f, i) => out.findIndex(g => g.en === f.en) === i);
+}
+const fname = f => S.lang === 'gu' ? f.gu : f.en;
+
+// ===== Muhurat calculations =====
+function times(D) {
+  const dl = D.ss - D.sr, nl = D.nsr - D.ss, seg = dl / 8, ws = [0, 3, 6, 2, 5, 1, 4][D.wd];
+  const part = n => [D.sr + (n - 1) * seg, D.sr + n * seg];
+  const mu = dl / 15;
+  const day = [], night = [];
+  for (let i = 0; i < 8; i++) day.push({ c: (ws + i) % 7, s: D.sr + i * dl / 8, e: D.sr + (i + 1) * dl / 8 });
+  for (let i = 0; i < 8; i++) night.push({ c: (ws + 5 + i * 5) % 7, s: D.ss + i * nl / 8, e: D.ss + (i + 1) * nl / 8 });
+  const hora = [];
+  for (let i = 0; i < 24; i++) { const s = i < 12 ? D.sr + i * dl / 12 : D.ss + (i - 12) * nl / 12; hora.push({ p: (ws + i) % 7, s, e: s + (i < 12 ? dl : nl) / 12 }); }
+  return {
+    dl, day, night, hora,
+    rahu: part([8, 2, 7, 5, 6, 4, 3][D.wd]), yama: part([5, 4, 3, 2, 1, 7, 6][D.wd]), gulika: part([7, 6, 5, 4, 3, 2, 1][D.wd]),
+    abhi: [D.sr + 7 * mu, D.sr + 8 * mu], vijay: [D.sr + 10 * mu, D.sr + 11 * mu], brahma: [D.sr - 96 / 1440, D.sr - 48 / 1440],
+    godh: [D.ss - 12 / 1440, D.ss + 12 / 1440]
+  };
+}
+function bhadra(D) {
+  const out = []; let st = D.sr;
+  for (const k of D.kar) { if (isVishti(k.idx)) out.push([st, k.end]); st = k.end; }
+  return out;
+}
+
+// ===== Rendering =====
+const sel = () => S.date || todayLocal();
+function navBar() {
+  const d = sel(), t = T();
+  return `<div class="dnav"><button class="ib" data-go="-1" aria-label="Previous day">‹</button>
+  <label class="dpick"><span>${num(d[2])} ${t.gm[d[1] - 1]} ${num(d[0])}, ${t.wds[new Date(Date.UTC(d[0], d[1] - 1, d[2])).getUTCDay()]}</span>
+  <input type="date" id="dinp" value="${d[0]}-${pad(d[1])}-${pad(d[2])}" aria-label="Pick date"></label>
+  <button class="ib" data-go="1" aria-label="Next day">›</button>
+  <button class="tb" data-go="0">${U().today}</button></div>`;
+}
+function curCho(D, tt) {
+  const n = nowJd(); if (n < D.sr || n > D.nsr) return null;
+  return [...tt.day, ...tt.night].find(x => n >= x.s && n < x.e) || null;
+}
+function sunArc(D, tt) {
+  const n = nowJd(), f = Math.max(0, Math.min(1, (n - D.sr) / (D.ss - D.sr))), isDay = n >= D.sr && n <= D.ss;
+  const x = 20 + f * 260, y = 120 - Math.sin(f * Math.PI) * 95;
+  return `<svg viewBox="0 0 300 140" class="arc" role="img" aria-label="Sun path from sunrise to sunset">
+  <defs><linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
+  <path d="M20 120 Q150 -70 280 120 Z" fill="url(#sky)"/>
+  <path d="M20 120 Q150 -70 280 120" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 5"/>
+  <line x1="6" x2="294" y1="120" y2="120" stroke="var(--line)" stroke-width="1.5"/>
+  ${tt.day.map((c, i) => `<rect x="${20 + i * 32.5}" y="126" width="31" height="8" rx="2" class="q${CHOQ[c.c]}"/>`).join('')}
+  ${isDay ? `<circle cx="${x}" cy="${y}" r="13" fill="var(--sun)"/><circle cx="${x}" cy="${y}" r="20" fill="var(--sun)" opacity=".25"/>` : `<circle cx="150" cy="40" r="11" fill="var(--ink)" opacity=".85"/><circle cx="156" cy="36" r="10" fill="var(--bg2)"/>`}
+  </svg>`;
+}
+function row(label, val, sub) { return `<div class="r"><span class="k">${label}</span><span class="v">${val}${sub ? `<small>${sub}</small>` : ''}</span></div>`; }
+function seqVal(list, nameFn, base) {
+  return list.map((x, i) => i === 0 ? `<b>${nameFn(x.idx)}</b> <small>${U().upto} ${tm(x.end, base)}</small>` : `<span class="then">${U().then} ${nameFn(x.idx)}${x.end && i < list.length - 1 ? ` <small>${U().upto} ${tm(x.end, base)}</small>` : ''}</span>`).join('');
+}
+function shareText(D, tt, fests) {
+  const t = T(), u = U(), L = loc(), d = [D.y, D.m, D.d];
+  return [`🪔 ${S.lang === 'gu' ? 'ગુજરાતી પંચાંગ' : 'Gujarati Panchang'} – ${S.lang === 'gu' ? L.gname || L.name : L.name}`,
+    `${num(D.d)} ${t.gm[D.m - 1]} ${num(D.y)}, ${t.wd[D.wd]}`,
+    `${u.vs} ${num(D.month.vs)} – ${monthName(D.month)} ${tithiName(D.ti)}`,
+    `${u.tithi}: ${tithiName(D.tithi[0].idx)} (${u.upto} ${tm(D.tithi[0].end, d)})`,
+    `${u.nak}: ${t.nak[D.nak[0].idx]} (${u.upto} ${tm(D.nak[0].end, d)})`,
+    `${u.yoga}: ${t.yoga[D.yoga[0].idx]} | ${u.kar}: ${karName(D.kar[0].idx)}`,
+    `${u.sr}: ${tm(D.sr)} | ${u.ss}: ${tm(D.ss)}`, `${u.mr}: ${t.ras[D.ras[0].idx]}`,
+    `${u.rahu}: ${tm(tt.rahu[0])} – ${tm(tt.rahu[1])}`, `${u.abhi}: ${tm(tt.abhi[0])} – ${tm(tt.abhi[1])}`,
+    ...(fests.length ? [`🎉 ${fests.map(fname).join(', ')}`] : [])].join('\n');
+}
+function viewToday() {
+  const d = sel(), L = loc(), D = dayData(d[0], d[1], d[2], L), tt = times(D), t = T(), u = U();
+  const fests = festOn(d), cc = curCho(D, tt), bh = bhadra(D), pan = D.sidMoon >= 300 || D.ras.some(r => r.idx >= 10);
+  const ay = (D.sidSun >= 270 || D.sidSun < 90) ? u.ut : u.dk;
+  const share = shareText(D, tt, fests);
+  return `${navBar()}
+  <section class="hero">
+    <div class="hl">
+      <p class="vs">${u.vs} ${num(D.month.vs)} · ${u.shaka} ${num(D.month.shaka)}</p>
+      <h2 class="gdate">${monthName(D.month)} ${tithiName(D.ti).split(' – ')[0]}</h2>
+      <p class="tname">${D.ti === 29 ? t.amas : t.tithi[D.ti % 15]} · ${t.wd[D.wd]}</p>
+      ${fests.length ? `<div class="fchips">${fests.map(f => `<span class="chip ${f.type}">${esc(fname(f))}</span>`).join('')}</div>` : ''}
+      ${cc ? `<div class="now q${CHOQ[cc.c]}"><span>${u.now}: <b>${t.cho[cc.c]}</b> ${u.cho}</span><small>${tm(cc.s)} – ${tm(cc.e)}</small></div>` : ''}
+    </div>
+    <div class="hr">${sunArc(D, tt)}
+      <div class="srss"><div><small>${u.sr}</small><b>${tm(D.sr)}</b></div><div><small>${u.daylen}</small><b>${num(Math.floor(tt.dl * 24))}:${num(pad(Math.round((tt.dl * 24 % 1) * 60)))}</b></div><div><small>${u.ss}</small><b>${tm(D.ss)}</b></div></div>
+    </div>
+  </section>
+  <section class="grid">
+    <article class="card"><h3>${S.lang === 'gu' ? 'પંચાંગ' : 'Panchang'}</h3>
+      ${row(u.tithi, seqVal(D.tithi, i => tithiName(i), d))}
+      ${row(u.nak, seqVal(D.nak, i => t.nak[i], d))}
+      ${row(u.yoga, seqVal(D.yoga, i => t.yoga[i], d))}
+      ${row(u.kar, seqVal(D.kar, karName, d))}
+      ${row(u.var, `<b>${t.wd[D.wd]}</b>`)}
+    </article>
+    <article class="card"><h3>${S.lang === 'gu' ? 'ચંદ્ર, સૂર્ય અને સંવત' : 'Moon, Sun and Samvat'}</h3>
+      ${row(u.mr, seqVal(D.ras, i => t.ras[i], d))}
+      ${row(u.sunr, `<b>${t.ras[D.sunRas]}</b>${D.sankranti ? `<small>${t.ras[D.sankranti.to]} ${u.sank} ${tm(D.sankranti.at, d)}</small>` : ''}`)}
+      ${row(u.month, `<b>${monthName(D.month)}</b> <small>${S.lang === 'gu' ? 'અમાંત' : 'Amanta'}</small>`)}
+      ${row(S.lang === 'gu' ? 'શનિ / ગુરુ' : 'Saturn / Jupiter', `<b>${t.ras[planetSign('S', D.sr)]} / ${t.ras[planetSign('J', D.sr)]}</b>`, S.rashi != null ? `<a href="#sade" data-view="sade">${t.ras[S.rashi]}: ${stLabel(satStatus(S.rashi, D.sr))}</a>` : '')}
+      ${row(u.ritu, `<b>${t.ritu[Math.floor(D.month.idx / 2)]}</b>`)}
+      ${row(u.ayana, `<b>${ay}</b>`)}
+      ${row(u.vs, `<b>${num(D.month.vs)}</b> <small>${u.shaka} ${num(D.month.shaka)}</small>`)}
+    </article>
+    <article class="card good"><h3>${u.shubh}</h3>
+      ${row(u.abhi, `<b>${tm(tt.abhi[0])} – ${tm(tt.abhi[1])}</b>`, D.wd === 3 ? u.wedno : '')}
+      ${row(u.brahma, `<b>${tm(tt.brahma[0])} – ${tm(tt.brahma[1])}</b>`)}
+      ${row(u.vijay, `<b>${tm(tt.vijay[0])} – ${tm(tt.vijay[1])}</b>`)}
+      ${row(u.godh, `<b>${tm(tt.godh[0])} – ${tm(tt.godh[1])}</b>`)}
+    </article>
+    <article class="card bad"><h3>${u.ashubh}</h3>
+      ${row(u.rahu, `<b>${tm(tt.rahu[0])} – ${tm(tt.rahu[1])}</b>`)}
+      ${row(u.yama, `<b>${tm(tt.yama[0])} – ${tm(tt.yama[1])}</b>`)}
+      ${row(u.gulika, `<b>${tm(tt.gulika[0])} – ${tm(tt.gulika[1])}</b>`)}
+      ${row(u.disha, `<b>${t.dir[D.wd]}</b>`)}
+      ${bh.length ? row(u.bhadra, bh.map(b => `<b>${tm(b[0], d)} – ${tm(b[1], d)}</b>`).join('<br>')) : ''}
+      ${pan ? row(u.alerts, `<b>${u.panchak}</b>`) : ''}
+    </article>
+  </section>
+  <section class="share card">
+    <h3>${S.lang === 'gu' ? 'આજનું પંચાંગ મોકલો' : 'Share this panchang'}</h3>
+    <pre id="stext">${esc(share)}</pre>
+    <div class="btns"><button class="pb" id="copyb">${u.copy}</button>
+    <a class="pb alt" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${u.wa}</a></div>
+  </section>`;
+}
+function viewCal() {
+  const td = todayLocal(), s = sel(); if (!S.cm) S.cm = [s[0], s[1]];
+  const [y, m] = S.cm, t = T(), u = U(), L = loc();
+  const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const m1 = dayData(y, m, 1, L).month, m2 = dayData(y, m, nd, L).month;
+  const cells = [], list = [];
+  for (let i = 0; i < first; i++) cells.push('<div class="c e"></div>');
+  for (let dd = 1; dd <= nd; dd++) {
+    const dt = [y, m, dd], A = lite(y, m, dd), ti = A.t.sr, fs = festOn(dt), maj = fs.filter(f => f.type === 'f');
+    fs.forEach(f => (S.vrat || f.type === 'f') && list.push([dd, f]));
+    const has = n => fs.some(f => f.en === n), moon = has('Punam') || ti === 14 ? '<i class="fm"></i>' : has('Amas') || ti === 29 ? '<i class="nm"></i>' : has('Ekadashi') ? '<i class="ek"></i>' : '';
+    const wd = (first + dd - 1) % 7;
+    cells.push(`<button class="c${same(dt, td) ? ' td' : ''}${same(dt, s) ? ' sel' : ''}${maj.length ? ' hf' : ''}${wd === 0 ? ' sun' : ''}" data-day="${dd}">
+      <span class="n">${num(dd)}</span><span class="tt">${tithiName(ti, true)}</span>${moon}
+      ${maj.length ? `<span class="fl">${esc(fname(maj[0]))}</span>` : ''}${(() => { const mk = Object.keys(muhDay(dt).ok).filter(k => muhDay(dt).ok[k]); return mk.length ? `<span class="dots">${mk.map(k => `<i class="d-${k}"></i>`).join('')}</span>` : ''; })()}</button>`);
+  }
+  const D = dayData(...s, L), tt = times(D), sf = festOn(s);
+  return `<div class="mnav"><button class="ib" data-cm="-1" aria-label="Previous month">‹</button>
+    <div class="mt"><h2>${t.gm[m - 1]} ${num(y)}</h2><p>${monthName(m1)}${m1.idx !== m2.idx || m1.adhik !== m2.adhik ? ` – ${monthName(m2)}` : ''} · ${u.vs} ${num(m1.vs)}${m2.vs !== m1.vs ? `–${num(m2.vs)}` : ''}</p>${satLine(jdCivil(y, m, 15))}</div>
+    <button class="ib" data-cm="1" aria-label="Next month">›</button></div>
+  <div class="calwrap"><div class="cal">${t.wds.map((w, i) => `<div class="wh${i === 0 ? ' sun' : ''}">${w}</div>`).join('')}${cells.join('')}</div>
+  <aside class="card mini"><h3>${num(s[2])} ${t.gm[s[1] - 1]}, ${t.wd[D.wd]}</h3>
+    <p class="big">${monthName(D.month)} ${tithiName(D.ti)}</p>
+    ${sf.length ? `<div class="fchips">${sf.map(f => `<span class="chip ${f.type}">${esc(fname(f))}</span>`).join('')}</div>` : ''}
+    ${row(u.nak, `<b>${t.nak[D.nak[0].idx]}</b> <small>${u.upto} ${tm(D.nak[0].end, s)}</small>`)}
+    ${row(u.sr + ' / ' + u.ss, `<b>${tm(D.sr)} / ${tm(D.ss)}</b>`)}
+    ${row(u.rahu, `<b>${tm(tt.rahu[0])} – ${tm(tt.rahu[1])}</b>`)}
+    ${row(u.mr, `<b>${t.ras[D.ras[0].idx]}</b>`)}
+    ${(() => { const md = muhDay(s), ks = Object.keys(md.ok).filter(k => md.ok[k]); return row(S.lang === 'gu' ? 'શુભ મુહૂર્ત' : 'Muhurat', ks.length ? ks.map(k => `<em class="mtag m-${k}">${muName(k)}</em>`).join(' ') : `<small>${md.b.length ? md.b.map(blkName).join(', ') : (S.lang === 'gu' ? 'મુખ્ય મુહૂર્ત નથી' : 'None')}</small>`); })()}
+    <button class="pb" data-view="today">${u.details}</button></aside></div>
+  <div class="legend"><span><i class="d-vivah"></i>${muName('vivah')}</span><span><i class="d-griha"></i>${muName('griha')}</span><span><i class="d-bhoomi"></i>${muName('bhoomi')}</span><span><i class="fm"></i>${t.tithi[14]}</span><span><i class="nm"></i>${t.amas}</span><span><i class="ek"></i>${t.tithi[10]}</span><span><i class="hfk"></i>${u.fest}</span></div>
+  <section class="card"><h3>${t.gm[m - 1]} – ${u.festY}</h3>
+  <label class="chk"><input type="checkbox" id="vratc" ${S.vrat ? 'checked' : ''}> ${u.allv}</label>
+  <ul class="flist">${list.map(([dd, f]) => `<li class="${f.type}"><span class="fd">${num(dd)} <small>${t.wds[(first + dd - 1) % 7]}</small></span><span>${esc(fname(f))}</span></li>`).join('')}</ul></section>`;
+}
+function choList(arr, cur, title) {
+  const t = T(), u = U();
+  return `<article class="card"><h3>${title}</h3><ol class="cho">${arr.map(c => `<li class="q${CHOQ[c.c]}${cur === c ? ' cur' : ''}"><span class="cn">${t.cho[c.c]}${cur === c ? ` <em>${u.now}</em>` : ''}</span><span class="ct">${tm(c.s)} – ${tm(c.e)}</span><span class="cq">${CHOQ[c.c] === 'g' ? u.good : CHOQ[c.c] === 'b' ? u.bad : u.neutral}</span></li>`).join('')}</ol></article>`;
+}
+function viewCho() {
+  const d = sel(), D = dayData(...d, loc()), tt = times(D), cc = curCho(D, tt), u = U();
+  return `${navBar()}<p class="lead">${S.lang === 'gu' ? 'અમૃત, શુભ, લાભ અને ચલ ચોઘડિયા શુભ કાર્ય માટે ઉત્તમ ગણાય છે. ઉદ્વેગ, કાળ અને રોગ ટાળવા.' : 'Amrit, Shubh, Labh and Char are good for new work. Avoid Udveg, Kaal and Rog.'}</p>
+  <section class="grid two">${choList(tt.day, cc, `☀ ${u.day}`)}${choList(tt.night, cc, `☾ ${u.night}`)}</section>`;
+}
+function viewMuh() {
+  const d = sel(), D = dayData(...d, loc()), tt = times(D), t = T(), u = U(), n = nowJd(), bh = bhadra(D);
+  const bar = (lab, a, cls) => { const f = x => Math.max(0, Math.min(100, (x - D.sr) / (D.nsr - D.sr) * 100)); return `<div class="tl"><span class="tlk">${lab}</span><div class="tlb"><i class="${cls}" style="left:${f(a[0])}%;width:${f(a[1]) - f(a[0])}%"></i></div><span class="tlv">${tm(a[0])} – ${tm(a[1], d)}</span></div>`; };
+  return `<div class="sub">${subNav('muhurat')}</div>${navBar()}
+  <section class="card"><h3>${S.lang === 'gu' ? 'દિવસનો સમય નકશો' : 'Day timeline'}</h3>
+   <div class="tlscale"><span>${u.sr} ${tm(D.sr)}</span><span>${u.ss} ${tm(D.ss)}</span><span>${u.sr} ${tm(D.nsr, d)}</span></div>
+   ${bar(u.abhi, tt.abhi, 'g')}${bar(u.vijay, tt.vijay, 'g')}${bar(u.godh, tt.godh, 'g')}
+   ${bar(u.rahu, tt.rahu, 'b')}${bar(u.yama, tt.yama, 'b')}${bar(u.gulika, tt.gulika, 'b')}
+   ${bh.map(b => bar(u.bhadra, [Math.max(b[0], D.sr), Math.min(b[1] || D.nsr, D.nsr)], 'b')).join('')}
+   <p class="note">${u.brahma}: ${tm(tt.brahma[0])} – ${tm(tt.brahma[1])} · ${u.disha}: ${t.dir[D.wd]}${D.wd === 3 ? ' · ' + u.wedno : ''}</p>
+  </section>
+  <section class="card"><h3>${u.hora}</h3>
+   ${[[0, '☀ ' + u.dayc], [12, '☾ ' + u.nightc]].map(([o, lab]) => `<h4>${lab}</h4><div class="hora">${tt.hora.slice(o, o + 12).map(h => `<div class="h${n >= h.s && n < h.e ? ' cur' : ''}"><b>${t.pl[h.p]}</b><small>${tm(h.s)} – ${tm(h.e)}</small></div>`).join('')}</div>`).join('')}
+   <p class="note">${S.lang === 'gu' ? 'ગુરુ, શુક્ર, બુધ અને ચંદ્રની હોરા સામાન્ય રીતે શુભ ગણાય છે.' : 'Jupiter, Venus, Mercury and Moon horas are generally considered favourable.'}</p>
+  </section>`;
+}
+let festJob = 0;
+function viewFest() {
+  const y = S.fy || todayLocal()[0], u = U();
+  setTimeout(() => buildFest(y), 0);
+  return `<div class="sub">${subNav('festivals')}</div><div class="mnav"><button class="ib" data-fy="-1" aria-label="Previous year">‹</button><div class="mt"><h2>${u.festY} ${num(y)}</h2><p>${loc().name}</p></div><button class="ib" data-fy="1" aria-label="Next year">›</button></div>
+  <label class="chk"><input type="checkbox" id="vratc" ${S.vrat ? 'checked' : ''}> ${u.allv}</label>
+  <div id="fyl"><p class="lead" id="fprog">${u.loading}…</p></div>`;
+}
+function buildFest(y) {
+  const job = ++festJob, t = T(), out = {}; let dt = [y, 1, 1];
+  const step = () => {
+    if (job !== festJob) return;
+    for (let k = 0; k < 20 && dt[0] === y; k++) {
+      festOn(dt).forEach(f => { if (S.vrat || f.type === 'f') (out[dt[1]] = out[dt[1]] || []).push([dt.slice(), f]); });
+      dt = addDays(dt, 1);
+    }
+    const p = $('fprog'); if (p) p.textContent = `${U().loading}… ${num(Math.min(100, Math.round(((dt[0] > y ? 12 : dt[1] - 1) + dt[2] / 31) / 12 * 100)))}%`;
+    if (dt[0] === y) return setTimeout(step, 0);
+    const el = $('fyl'); if (!el) return;
+    el.innerHTML = `<div class="fyear">${Object.keys(out).map(mo => `<section class="card"><h3>${t.gm[mo - 1]}</h3><ul class="flist">${out[mo].map(([d, f]) => `<li class="${f.type}"><button class="fd" data-jump="${d.join('-')}">${num(d[2])} <small>${t.wds[new Date(Date.UTC(...[d[0], d[1] - 1, d[2]])).getUTCDay()]}</small></button><span>${esc(fname(f))}</span></li>`).join('')}</ul></section>`).join('')}</div>`;
+  };
+  step();
+}
+
+const VIEWS = { today: viewToday, calendar: viewCal, choghadiya: viewCho, muhurat: viewMuh, festivals: viewFest, sade: viewSade, shubh: viewShubh, vrat: viewVrat };
+const TABS = ['today', 'calendar', 'choghadiya', 'muhurat', 'festivals', 'sade'], GROUP = { shubh: 'muhurat', vrat: 'festivals' };
+function render() {
+  const u = U();
+  document.documentElement.lang = S.lang === 'gu' ? 'gu' : 'en';
+  $('brand').textContent = S.lang === 'gu' ? 'ગુજરાતી પંચાંગ' : 'Gujarati Panchang';
+  $('langb').textContent = S.lang === 'gu' ? 'EN' : 'ગુ'; $('langb').setAttribute('aria-label', S.lang === 'gu' ? 'Switch to English' : 'ગુજરાતીમાં બદલો');
+  $('city').innerHTML = CITIES.map((c, i) => `<option value="${i}"${S.city === i ? ' selected' : ''}>${S.lang === 'gu' ? c[1] : c[0]}</option>`).join('') + (S.custom ? `<option value="-1"${S.city === -1 ? ' selected' : ''}>${esc(S.custom.name)}</option>` : '') + `<option value="-2">+ ${u.custom}</option>`;
+  const labels = { today: u.today, calendar: u.cal, choghadiya: u.cho, muhurat: u.muh, festivals: u.fest, sade: S.lang === 'gu' ? 'સાડાસાતી' : 'Sade Sati' };
+  $('tabs').innerHTML = TABS.map(k => `<a href="#${k}" class="tab${(GROUP[S.view] || S.view) === k ? ' on' : ''}" data-view="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${labels[k]}</span></a>`).join('');
+  $('main').innerHTML = VIEWS[S.view]();
+  $('foot').textContent = `${u.note} · ${loc().name} (${loc().lat.toFixed(2)}, ${loc().lon.toFixed(2)})`;
+}
+const ICONS = {
+  today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  choghadiya: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  muhurat: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  festivals: '<path d="M12 3c2 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2-5 4-8z"/><path d="M5 21h14"/>',
+  sade: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/>'
+};
+
+// ===== Muhurat rules: Vivah, Griha Pravesh, Khatmuhurat =====
+const MU = {
+  vivah: { gu: 'લગ્ન', en: 'Marriage', nak: [3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26], ti: [1, 2, 4, 6, 9, 10, 11, 12, 14, 15, 16, 17, 19, 21, 24], wd: [2], months: null, blk: ['adhik', 'kharmas', 'chatur', 'holashtak', 'guru', 'shukra'] },
+  griha: { gu: 'ગૃહપ્રવેશ / વાસ્તુ', en: 'Griha Pravesh / Vastu', nak: [3, 4, 11, 13, 16, 20, 22, 23, 25, 26], ti: [1, 2, 4, 6, 9, 10, 11, 12, 14, 15, 16, 17, 19, 21], wd: [0, 2], months: [10, 11, 1, 2, 7, 8], blk: ['adhik', 'kharmas', 'chatur', 'holashtak', 'guru', 'shukra'] },
+  bhoomi: { gu: 'ખાતમુહૂર્ત / ભૂમિ પૂજન', en: 'Bhoomi Pujan (Khatmuhurat)', nak: [3, 4, 7, 11, 12, 13, 14, 16, 20, 21, 22, 23, 25, 26], ti: [1, 2, 4, 6, 9, 10, 11, 12, 14, 15, 16, 17, 19, 21], wd: [0, 2], months: [1, 4, 7, 8, 10, 11], blk: ['adhik', 'kharmas', 'guru', 'shukra'] }
+};
+const BADYOG = [0, 5, 8, 9, 12, 14, 16, 18, 26];
+const BLK = {
+  adhik: ['અધિક માસ', 'Adhik maas'], kharmas: ['કમુરતાં (ખરમાસ)', 'Kharmas'], chatur: ['ચાતુર્માસ', 'Chaturmas'],
+  holashtak: ['હોળાષ્ટક', 'Holashtak'], guru: ['ગુરુ અસ્ત', 'Jupiter combust'], shukra: ['શુક્ર અસ્ત', 'Venus combust']
+};
+const blkName = k => BLK[k][S.lang === 'gu' ? 0 : 1];
+const muName = k => S.lang === 'gu' ? MU[k].gu : MU[k].en;
+function muhDay(dt) {
+  const A = lite(...dt);
+  if (A.mu) return A.mu;
+  const sr = A.sr, ti = A.t.sr, lm = lunarMonth(sr), wd = new Date(Date.UTC(dt[0], dt[1] - 1, dt[2])).getUTCDay();
+  const pts = [sr, A.j.md, A.j.ss].map(j => ({ nk: nakIdx(j), yg: yogIdx(j), ti: tithiIdx(j) })), nk = pts[0].nk, b = new Set();
+  if (lm.adhik) b.add('adhik');
+  if (A.s1 === 8 || A.s1 === 11) b.add('kharmas');
+  if ((lm.idx === 3 && ti >= 10) || (lm.idx >= 4 && lm.idx <= 6) || (lm.idx === 7 && ti < 10)) b.add('chatur');
+  if (lm.idx === 11 && ti >= 7 && ti <= 14) b.add('holashtak');
+  if (sunSep('J', sr) < 11) b.add('guru');
+  if (sunSep('V', sr) < 10) b.add('shukra');
+  const ok = {};
+  for (const k in MU) {
+    const r = MU[k];
+    ok[k] = !r.blk.some(x => b.has(x)) && (!r.months || r.months.includes(lm.idx)) && !r.wd.includes(wd) && pts.some(p => r.nak.includes(p.nk) && r.ti.includes(p.ti) && !BADYOG.includes(p.yg));
+  }
+  return (A.mu = { b: [...b], ok, nk, ti, wd });
+}
+
+// ===== Sade Sati =====
+const NAMEL = ['અ, લ, ઈ', 'બ, વ, ઉ', 'ક, છ, ઘ', 'ડ, હ', 'મ, ટ', 'પ, ઠ, ણ', 'ર, ત', 'ન, ય', 'ભ, ધ, ફ, ઢ', 'ખ, જ', 'ગ, શ, સ, ષ', 'દ, ચ, ઝ, થ'];
+const NAMELEN = ['A, L, E, I', 'B, V, U, O', 'K, Chh, Gh', 'D, H', 'M, T', 'P, Th, N', 'R, T', 'N, Y', 'Bh, Dh, Ph, Dh', 'Kh, J', 'G, Sh, S', 'D, Ch, Z, Th'];
+function satStatus(r, jd) {
+  const rel = (planetSign('S', jd) - r + 12) % 12;
+  return { 11: ['ss', 1], 0: ['ss', 2], 1: ['ss', 3], 3: ['kantak', 0], 7: ['ashtam', 0] }[rel] || ['free', 0];
+}
+function satPeriods(r, rels) {
+  const want = rels.map(x => (r + x) % 12), out = [];
+  for (const iv of transits('S')) {
+    if (!want.includes(iv.sign)) continue;
+    const last = out[out.length - 1];
+    if (last && iv.s - last.e < 450) { last.e = iv.e; last.parts.push(iv); } else out.push({ s: iv.s, e: iv.e, parts: [iv] });
+  }
+  return out;
+}
+const dstr = jd => { const L = loc(), d = new Date(jdToMs(jd) + L.tz * 36e5); return num(`${d.getUTCDate()} ${T().gm[d.getUTCMonth()].slice(0, S.lang === 'gu' ? 4 : 3)} ${d.getUTCFullYear()}`); };
+const stLabel = st => {
+  const gu = S.lang === 'gu';
+  if (st[0] === 'ss') return (gu ? 'સાડાસાતી – ' : 'Sade Sati – ') + (gu ? ['', 'પ્રથમ ચરણ (ચઢતી)', 'બીજું ચરણ (મધ્ય, સૌથી ભારે)', 'ત્રીજું ચરણ (ઉતરતી)'] : ['', 'Phase 1 (rising)', 'Phase 2 (peak)', 'Phase 3 (setting)'])[st[1]];
+  if (st[0] === 'kantak') return gu ? 'નાની પનોતી – કંટક (ચોથો શનિ)' : 'Small Panoti – Kantak (4th Saturn)';
+  if (st[0] === 'ashtam') return gu ? 'નાની પનોતી – અષ્ટમ શનિ' : 'Small Panoti – Ashtam (8th Saturn)';
+  return gu ? 'સાડાસાતી કે પનોતી નથી' : 'No Sade Sati or Panoti';
+};
+function satLine(jd) { const sg = planetSign('S', jd), gu = S.lang === 'gu'; return `<p class="satl">${gu ? 'શનિ' : 'Saturn'}: ${T().ras[sg]}${S.rashi != null ? ` · ${T().ras[S.rashi]}: ${stLabel(satStatus(S.rashi, jd))}` : ''}</p>`; }
+function viewSade() {
+  const n = nowJd(), t = T(), gu = S.lang === 'gu', ss = transits('S'), jt = transits('J');
+  const cs = ss.find(x => n >= x.s && n < x.e), cj = jt.find(x => n >= x.s && n < x.e), r = S.rashi;
+  let detail = '';
+  if (r != null) {
+    const st = satStatus(r, n), per = satPeriods(r, [-1, 0, 1]), cur = per.find(p => n >= p.s && n < p.e), nxt = per.find(p => p.s > n);
+    const dh = [...satPeriods(r, [3]).map(p => ({ ...p, k: 'kantak' })), ...satPeriods(r, [7]).map(p => ({ ...p, k: 'ashtam' }))].filter(p => p.e > n).sort((a, b) => a.s - b.s);
+    const phases = p => { const ph = [-1, 0, 1].map(x => (r + x + 12) % 12).map((sg, i) => { const ps = p.parts.filter(q => q.sign === sg); return ps.length ? `<li><b>${[gu ? 'ચરણ ૧' : 'Phase 1', gu ? 'ચરણ ૨' : 'Phase 2', gu ? 'ચરણ ૩' : 'Phase 3'][i]}</b> – ${gu ? 'શનિ' : 'Saturn in'} ${t.ras[sg]}: ${ps.map(q => `${dstr(q.s)} – ${dstr(q.e)}`).join(', ')}</li>` : ''; }).join(''); return `<ul class="ph">${ph}</ul>`; };
+    detail = `<section class="card sat ${st[0]}"><p class="vs">${gu ? 'તમારી ચંદ્ર રાશિ' : 'Your moon sign'}: ${t.ras[r]}</p><h2 class="gdate sm">${stLabel(st)}</h2>
+      ${cur ? `<p>${gu ? 'સાડાસાતી સમયગાળો' : 'Sade Sati period'}: <b>${dstr(cur.s)} – ${dstr(cur.e)}</b></p>${phases(cur)}` : ''}
+      ${nxt ? `<p>${gu ? 'આગામી સાડાસાતી' : 'Next Sade Sati'}: <b>${dstr(nxt.s)} – ${dstr(nxt.e)}</b></p>${cur ? '' : phases(nxt)}` : ''}
+      ${dh.length ? `<p>${gu ? 'પનોતી (અઢી વર્ષ)' : 'Dhaiya (2½ years)'}: ${dh.slice(0, 2).map(p => `<b>${p.k === 'kantak' ? (gu ? 'કંટક' : 'Kantak') : (gu ? 'અષ્ટમ' : 'Ashtam')}</b> ${dstr(p.s)} – ${dstr(p.e)}`).join(' · ')}</p>` : ''}
+      <p class="note">${gu ? 'ઉપાય તરીકે પરંપરામાં શનિવારે હનુમાન ચાલીસા, શનિ મંત્ર જાપ, તેલ દાન અને જરૂરિયાતમંદોને મદદ કરવાનું કહેવાય છે.' : 'Traditional remedies: Hanuman Chalisa on Saturdays, Shani mantra, oil daan and helping the needy.'}</p></section>`;
+  }
+  return `<section class="hero sat-hero"><div class="hl"><p class="vs">${gu ? 'શનિ ગોચર' : 'Saturn transit'}</p>
+    <h2 class="gdate">${gu ? 'શનિ' : 'Saturn'} ${t.ras[cs.sign]} ${gu ? 'રાશિમાં' : ''}</h2>
+    <p class="tname">${dstr(cs.s)} – ${dstr(cs.e)} · ${gu ? 'ગુરુ' : 'Jupiter'}: ${t.ras[cj.sign]} (${dstr(cj.e)} ${U().upto})</p></div>
+    <div class="hr">${satWheel(cs.sign)}</div></section>
+  <section class="card"><h3>${gu ? 'તમારી ચંદ્ર રાશિ પસંદ કરો' : 'Pick your moon sign'}</h3>
+    <div class="rgrid">${t.ras.map((nm, i) => { const st = satStatus(i, n); return `<button class="rb ${st[0]}${r === i ? ' on' : ''}" data-rs="${i}"><b>${nm}</b><small>${esc(gu ? NAMEL[i] : NAMELEN[i])}</small></button>`; }).join('')}</div>
+    <p class="note">${gu ? 'જન્મ રાશિ ખબર ન હોય તો નામના પહેલા અક્ષર પરથી રાશિ લઈ શકાય.' : 'If you do not know your birth moon sign, the first letter of your name gives the name rashi.'}</p></section>
+  ${detail}
+  <section class="card"><h3>${gu ? 'હાલ બધી રાશિની સ્થિતિ' : 'Current status of all signs'}</h3>
+    <ul class="flist">${t.ras.map((nm, i) => { const st = satStatus(i, n); return `<li class="${st[0] === 'free' ? 'v' : 'f'}"><span class="fd">${nm}</span><span>${stLabel(st)}</span></li>`; }).join('')}</ul></section>`;
+}
+function satWheel(sg) {
+  const t = T(), cx = 150, cy = 150, rr = 118;
+  const seg = (i, cls) => { const a0 = (i * 30 - 90 - 15) * R, a1 = ((i + 1) * 30 - 90 - 15) * R; return `<path class="${cls}" d="M${cx} ${cy}L${cx + rr * Math.cos(a0)} ${cy + rr * Math.sin(a0)}A${rr} ${rr} 0 0 1 ${cx + rr * Math.cos(a1)} ${cy + rr * Math.sin(a1)}Z"/>`; };
+  return `<svg viewBox="0 0 300 300" class="wheel" role="img" aria-label="Rashi wheel with Saturn position">${t.ras.map((nm, i) => { const rel = (sg - i + 12) % 12, cls = [11, 0, 1].includes(rel) ? 'w-ss' : [3, 7].includes(rel) ? 'w-dh' : 'w-f'; const a = (i * 30 - 90) * R; return seg(i, cls) + `<text x="${cx + 88 * Math.cos(a)}" y="${cy + 88 * Math.sin(a)}" text-anchor="middle" dominant-baseline="middle">${nm}</text>`; }).join('')}
+  <circle cx="${cx}" cy="${cy}" r="42" fill="var(--bg)"/><circle cx="${cx + 58 * Math.cos((sg * 30 - 90) * R)}" cy="${cy + 58 * Math.sin((sg * 30 - 90) * R)}" r="11" fill="var(--gold)"/>
+  <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" class="wc">${S.lang === 'gu' ? 'શનિ' : 'Saturn'}</text></svg>
+  <div class="legend"><span><i class="lg w-ss"></i>${S.lang === 'gu' ? 'સાડાસાતી' : 'Sade Sati'}</span><span><i class="lg w-dh"></i>${S.lang === 'gu' ? 'પનોતી' : 'Dhaiya'}</span></div>`;
+}
+
+// ===== Marriage / Vastu muhurat list =====
+let muJob = 0;
+function viewShubh() {
+  const y = S.my || todayLocal()[0], gu = S.lang === 'gu', f = S.mf || 'all';
+  setTimeout(() => buildShubh(y), 0);
+  return `<div class="sub">${subNav('muhurat')}</div>
+  <div class="mnav"><button class="ib" data-my="-1" aria-label="Previous year">‹</button><div class="mt"><h2>${gu ? 'લગ્ન અને વાસ્તુ મુહૂર્ત' : 'Marriage and Vastu muhurat'} ${num(y)}</h2><p>${esc(gu ? loc().gname || loc().name : loc().name)}</p></div><button class="ib" data-my="1" aria-label="Next year">›</button></div>
+  <div class="seg">${['all', 'vivah', 'griha', 'bhoomi'].map(k => `<button class="sg${f === k ? ' on' : ''} m-${k}" data-mf="${k}">${k === 'all' ? (gu ? 'બધા' : 'All') : muName(k)}</button>`).join('')}</div>
+  <div id="mul"><p class="lead" id="mprog">${U().loading}…</p></div>`;
+}
+function buildShubh(y) {
+  const job = ++muJob, t = T(), gu = S.lang === 'gu', f = S.mf || 'all', months = {}, blk = {}; let dt = [y, 1, 1];
+  const step = () => {
+    if (job !== muJob) return;
+    for (let k = 0; k < 15 && dt[0] === y; k++) {
+      const m = muhDay(dt);
+      m.b.forEach(b => { const r = blk[b] = blk[b] || []; const l = r[r.length - 1]; if (l && same(addDays(l[1], 1), dt)) l[1] = dt.slice(); else r.push([dt.slice(), dt.slice()]); });
+      const ks = Object.keys(m.ok).filter(k => m.ok[k] && (f === 'all' || f === k));
+      if (ks.length) (months[dt[1]] = months[dt[1]] || []).push([dt.slice(), ks, m]);
+      dt = addDays(dt, 1);
+    }
+    const p = $('mprog'); if (p) p.textContent = `${U().loading}… ${num(Math.round((dt[0] > y ? 1 : (dt[1] - 1 + dt[2] / 31) / 12) * 100))}%`;
+    if (dt[0] === y) return setTimeout(step, 0);
+    const el = $('mul'); if (!el) return;
+    const ds = d => `${num(d[2])} ${t.gm[d[1] - 1].slice(0, gu ? 4 : 3)}`;
+    el.innerHTML = `<section class="card"><h3>${gu ? 'મુહૂર્ત ન હોય તેવા સમયગાળા' : 'Periods without muhurat'}</h3><div class="blks">${Object.keys(BLK).filter(k => blk[k]).map(k => `<div class="bk"><b>${blkName(k)}</b><span>${blk[k].map(r => `${ds(r[0])} – ${ds(r[1])}`).join(' · ')}</span></div>`).join('')}</div></section>
+    <div class="fyear">${Array.from({ length: 12 }, (_, i) => i + 1).map(mo => `<section class="card"><h3>${t.gm[mo - 1]}</h3>${months[mo] ? `<ul class="flist mu">${months[mo].map(([d, ks, m]) => `<li><button class="fd" data-jump="${d.join('-')}">${num(d[2])} <small>${t.wds[m.wd]}</small></button><span>${ks.map(k => `<em class="mtag m-${k}">${muName(k)}</em>`).join(' ')}<small class="mx">${tithiName(m.ti, true)} · ${t.nak[m.nk]}</small></span></li>`).join('')}</ul>` : `<p class="lead">${gu ? 'આ મહિને મુહૂર્ત નથી' : 'No muhurat this month'}</p>`}</section>`).join('')}</div>
+    <p class="note">${gu ? 'નિયમો: શુભ નક્ષત્ર, તિથિ, વાર અને યોગ (દિવસ દરમિયાન); અધિક માસ, કમુરતાં, ચાતુર્માસ, હોળાષ્ટક, ગુરુ-શુક્ર અસ્ત ટાળ્યા છે. લગ્ન કે ગૃહપ્રવેશનો ચોક્કસ સમય (લગ્ન કુંડળી, વર-કન્યા ગુણ મેળાપ) માટે જ્યોતિષીની સલાહ જરૂર લેવી.' : 'Rules: favourable nakshatra, tithi, weekday and yoga during the day; Adhik maas, Kharmas, Chaturmas, Holashtak and Jupiter/Venus combustion are excluded. For the exact time (lagna, horoscope matching) consult an astrologer.'}</p>`;
+  };
+  step();
+}
+
+// ===== One-page vrat summary =====
+const EKN = [['કામદા', 'વરુથિની', 'Kamada', 'Varuthini'], ['મોહિની', 'અપરા', 'Mohini', 'Apara'], ['નિર્જળા', 'યોગિની', 'Nirjala', 'Yogini'], ['દેવપોઢી', 'કામિકા', 'Devshayani', 'Kamika'], ['પવિત્રા (પુત્રદા)', 'અજા', 'Pavitra (Putrada)', 'Aja'], ['જળઝીલણી', 'ઇન્દિરા', 'Jal Jhilani (Parivartini)', 'Indira'], ['પાપાંકુશા', 'રમા', 'Papankusha', 'Rama'], ['પ્રબોધિની (દેવઊઠી)', 'ઉત્પત્તિ', 'Prabodhini (Dev Uthi)', 'Utpanna'], ['મોક્ષદા', 'સફલા', 'Mokshada', 'Saphala'], ['પુત્રદા', 'ષટતિલા', 'Putrada', 'Shattila'], ['જયા', 'વિજયા', 'Jaya', 'Vijaya'], ['આમલકી', 'પાપમોચની', 'Amalaki', 'Papmochani']];
+const PNN = [['હનુમાન જયંતી', 'Hanuman Jayanti'], ['બુદ્ધ પૂર્ણિમા', 'Buddha Purnima'], ['વટ સાવિત્રી', 'Vat Savitri'], ['ગુરુ પૂર્ણિમા', 'Guru Purnima'], ['રક્ષાબંધન', 'Raksha Bandhan'], ['ભાદરવી પૂનમ', 'Bhadarvi Punam'], ['શરદ પૂનમ', 'Sharad Punam'], ['દેવ દિવાળી', 'Dev Diwali'], ['દત્ત જયંતી', 'Datta Jayanti'], ['પોષી પૂનમ', 'Poshi Punam'], ['માઘી પૂનમ', 'Maghi Punam'], ['હોળી', 'Holi']];
+const AMN = { 3: ['દિવાસો', 'Divaso'], 4: ['શ્રાવણી અમાસ', 'Shravani Amas'], 5: ['સર્વપિતૃ અમાસ', 'Sarvapitru Amas'], 6: ['દિવાળી', 'Diwali'], 9: ['મૌની અમાસ', 'Mauni Amas'] };
+const VSPEC = [['c4', 3, 'md'], ['e11', 10, 'sr'], ['pn', 14, 'sr'], ['k4', 18, 'ss'], ['k11', 25, 'sr'], ['am', 29, 'sr'], ['pr', 12, 'ss'], ['pr', 27, 'ss'], ['sh', 28, 'nt']];
+function hitT(A, B, t, pt) {
+  const ta = A.t[pt], tb = B.t[pt];
+  if (ta === t && tb !== t) return A.j[pt];
+  if (ta === (t + 1) % 30 && tb === (t + 29) % 30) return A.j[pt] - (t === 29 ? 1 : 0);
+  return null;
+}
+let vsJob = 0;
+function curVS() { const d = todayLocal(); return lunarMonth(lite(...d).sr).vs; }
+function viewVrat() {
+  const v = S.vy || curVS(), gu = S.lang === 'gu';
+  setTimeout(() => buildVrat(v), 0);
+  return `<div class="sub">${subNav('festivals')}</div>
+  <div class="mnav"><button class="ib" data-vy="-1" aria-label="Previous year">‹</button><div class="mt"><h2>${gu ? 'વ્રત સારાંશ' : 'Vrat summary'} – ${U().vs} ${num(v)}</h2><p>${gu ? 'કારતક થી આસો' : 'Kartak to Aso'} · ${esc(gu ? loc().gname || loc().name : loc().name)}</p></div><button class="ib" data-vy="1" aria-label="Next year">›</button></div>
+  <div id="vsl"><p class="lead" id="vprog">${U().loading}…</p></div>`;
+}
+function buildVrat(v) {
+  const job = ++vsJob, t = T(), gu = S.lang === 'gu', rows = {}, other = { pr: [], sh: [], sank: [], pushya: [], amas: [] };
+  let dt = [v - 57, 10, 1]; const end = [v - 56, 11, 30];
+  const step = () => {
+    if (job !== vsJob) return;
+    for (let k = 0; k < 20; k++) {
+      if (dt[0] > end[0] || (dt[0] === end[0] && dt[1] > end[1])) break;
+      const A = lite(...dt), B = lite(...addDays(dt, -1)), wd = new Date(Date.UTC(dt[0], dt[1] - 1, dt[2])).getUTCDay();
+      for (const [key, ti, pt] of VSPEC) {
+        const jd = hitT(A, B, ti, pt); if (jd == null) continue;
+        const lm = lunarMonth(jd); if (lm.vs !== v) continue;
+        const mk = ((lm.idx - 7 + 12) % 12) * 2 + (lm.adhik ? 0 : 1), row = rows[mk] = rows[mk] || { lm };
+        const e = { d: dt.slice(), wd, lm };
+        if (key === 'pr') other.pr.push(e); else if (key === 'sh') other.sh.push(e); else row[key] = e;
+        if (key === 'am' && (wd === 1 || wd === 6)) other.amas.push(e);
+      }
+      if (A.s1 !== A.s2 && lunarMonth(A.sr).vs === v) other.sank.push({ d: dt.slice(), wd, to: A.s2 });
+      const nk = nakIdx(A.sr); if (nk === 7 && (wd === 4 || wd === 0) && lunarMonth(A.sr).vs === v) other.pushya.push({ d: dt.slice(), wd });
+      dt = addDays(dt, 1);
+    }
+    const p = $('vprog'); if (p) p.textContent = `${U().loading}… ${num(Math.min(99, Math.round(((dt[0] - (v - 57)) * 12 + dt[1] - 10) / 14 * 100)))}%`;
+    if (!(dt[0] > end[0] || (dt[0] === end[0] && dt[1] > end[1]))) return setTimeout(step, 0);
+    renderVrat(v, rows, other);
+  };
+  step();
+}
+function renderVrat(v, rows, other) {
+  const el = $('vsl'); if (!el) return;
+  const t = T(), gu = S.lang === 'gu', L = gu ? 0 : 1;
+  const ds = e => `${num(e.d[2])} ${t.gm[e.d[1] - 1].slice(0, gu ? 4 : 3)} <small>${t.wds[e.wd]}</small>`;
+  const nm = (key, e) => {
+    if (!e) return '';
+    const i = e.lm.idx;
+    if (key === 'e11' || key === 'k11') return e.lm.adhik ? (key === 'e11' ? (gu ? 'પદ્મિની' : 'Padmini') : (gu ? 'પરમા' : 'Parama')) : EKN[i][(key === 'k11' ? 1 : 0) + (gu ? 0 : 2)];
+    if (key === 'pn') return e.lm.adhik ? '' : PNN[i][L];
+    if (key === 'am') return [AMN[i] && !e.lm.adhik ? AMN[i][L] : '', e.wd === 1 ? (gu ? 'સોમવતી' : 'Somvati') : e.wd === 6 ? (gu ? 'શનિ અમાસ' : 'Shani Amas') : ''].filter(Boolean).join(' · ');
+    if (key === 'c4') return i === 5 && !e.lm.adhik ? (gu ? 'ગણેશ ચતુર્થી' : 'Ganesh Chaturthi') : (gu ? 'વિનાયક' : 'Vinayak');
+    if (key === 'k4') return e.wd === 2 ? (gu ? 'અંગારકી' : 'Angarki') : (gu ? 'સંકષ્ટ' : 'Sankashti');
+    return '';
+  };
+  const cols = [['c4', gu ? 'સુદ ચોથ' : 'Sud Chaturthi'], ['e11', gu ? 'સુદ અગિયારસ' : 'Sud Ekadashi'], ['pn', gu ? 'પૂનમ' : 'Punam'], ['k4', gu ? 'વદ ચોથ' : 'Vad Chaturthi'], ['k11', gu ? 'વદ અગિયારસ' : 'Vad Ekadashi'], ['am', gu ? 'અમાસ' : 'Amas']];
+  const keys = Object.keys(rows).map(Number).sort((a, b) => a - b);
+  const cell = (k, e, lab) => `<td data-l="${lab}">${e ? `<button class="fd" data-jump="${e.d.join('-')}">${ds(e)}</button><span class="vn">${esc(nm(k, e))}</span>` : '—'}</td>`;
+  const prName = e => `${t.wds[e.wd]} ${gu ? 'પ્રદોષ' : 'Pradosh'}`;
+  const list = (arr, f) => `<ul class="flist">${arr.map(e => `<li class="v"><button class="fd" data-jump="${e.d.join('-')}">${ds(e)}</button><span>${f(e)}</span></li>`).join('')}</ul>`;
+  const text = [`${gu ? 'વ્રત સારાંશ' : 'Vrat summary'} – ${U().vs} ${num(v)} (${gu ? loc().gname || loc().name : loc().name})`,
+    ...keys.map(k => { const r = rows[k]; return `\n${monthName(r.lm)}\n` + cols.map(([c, lab]) => r[c] ? `${lab}: ${num(r[c].d[2])} ${t.gm[r[c].d[1] - 1]} (${t.wds[r[c].wd]}) ${nm(c, r[c])}` : '').filter(Boolean).join('\n'); })].join('\n');
+  el.innerHTML = `<section class="card vtab"><div class="scroll"><table class="stack"><thead><tr><th>${U().month}</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead>
+    <tbody>${keys.map(k => { const r = rows[k]; return `<tr><th scope="row" data-l="${U().month}">${monthName(r.lm)}</th>${cols.map(([c, lab]) => cell(c, r[c], lab)).join('')}</tr>`; }).join('')}</tbody></table></div>
+    <div class="btns"><button class="pb" id="vcopy">${U().copy}</button><a class="pb alt" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">${U().wa}</a></div><pre id="vtext" hidden>${esc(text)}</pre></section>
+  <div class="fyear">
+    <section class="card"><h3>${gu ? 'પ્રદોષ વ્રત' : 'Pradosh vrat'}</h3>${list(other.pr, prName)}</section>
+    <section class="card"><h3>${gu ? 'માસિક શિવરાત્રી' : 'Masik Shivratri'}</h3>${list(other.sh, e => e.lm.idx === 10 && !e.lm.adhik ? (gu ? 'મહા શિવરાત્રી' : 'Maha Shivratri') : (gu ? 'માસિક શિવરાત્રી' : 'Masik Shivratri'))}</section>
+    <section class="card"><h3>${gu ? 'સંક્રાંતિ' : 'Sankranti'}</h3>${list(other.sank, e => `${t.ras[e.to]} ${U().sank}`)}</section>
+    <section class="card"><h3>${gu ? 'પુષ્ય યોગ અને વિશેષ અમાસ' : 'Pushya yoga and special Amas'}</h3>${list([...other.pushya.map(e => ({ ...e, x: e.wd === 4 ? (gu ? 'ગુરુ પુષ્ય યોગ' : 'Guru Pushya') : (gu ? 'રવિ પુષ્ય યોગ' : 'Ravi Pushya') })), ...other.amas.map(e => ({ ...e, x: e.wd === 1 ? (gu ? 'સોમવતી અમાસ' : 'Somvati Amas') : (gu ? 'શનિ અમાસ' : 'Shani Amas') }))].sort((a, b) => Date.UTC(a.d[0], a.d[1], a.d[2]) - Date.UTC(b.d[0], b.d[1], b.d[2])), e => e.x)}</section>
+  </div>
+  <section class="card"><h3>${gu ? 'જાણવા જેવું' : 'Good to know'}</h3><ul class="info">${(gu ? ['સુદ ચોથ (વિનાયક ચતુર્થી): ગણેશજીનું વ્રત, બપોરે પૂજા.', 'વદ ચોથ (સંકષ્ટ ચતુર્થી): ચંદ્રોદય પછી ચંદ્ર દર્શન કરી વ્રત છોડાય. મંગળવારે આવે તો અંગારકી.', 'અગિયારસ: વિષ્ણુ ભગવાનનું વ્રત, બીજા દિવસે (બારસ) પારણાં.', 'પૂનમ: સત્યનારાયણ કથા, દાન-પુણ્ય માટે ઉત્તમ.', 'અમાસ: પિતૃ તર્પણ; સોમવારે આવે તો સોમવતી અમાસ.', 'પ્રદોષ: તેરસે સૂર્યાસ્ત સમયે શિવ પૂજા.'] : ['Sud Chaturthi (Vinayak): Ganesh vrat, puja at midday.', 'Vad Chaturthi (Sankashti): fast ends after moonrise; on Tuesday it is Angarki.', 'Ekadashi: Vishnu vrat, parana next day (Baras).', 'Punam: Satyanarayan katha, good for daan.', 'Amas: pitru tarpan; on Monday it is Somvati Amas.', 'Pradosh: Shiva puja at sunset on Teras.']).map(x => `<li>${x}</li>`).join('')}</ul></section>`;
+}
+function subNav(main) {
+  const gu = S.lang === 'gu', items = main === 'muhurat' ? [['muhurat', gu ? 'આજના સમય' : "Day's timings"], ['shubh', gu ? 'લગ્ન / વાસ્તુ મુહૂર્ત' : 'Marriage / Vastu']] : [['festivals', gu ? 'તહેવાર યાદી' : 'Festival list'], ['vrat', gu ? 'વ્રત સારાંશ' : 'Vrat summary']];
+  return items.map(([k, l]) => `<a href="#${k}" class="sg${S.view === k ? ' on' : ''}" data-view="${k}">${l}</a>`).join('');
+}
+
+// ===== Events =====
+function go(n) { S.date = n === 0 ? null : addDays(sel(), n); S.cm = null; render(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,a'); if (!b) return;
+  if (b.dataset.go !== undefined) go(+b.dataset.go);
+  else if (b.dataset.cm) { let [y, m] = S.cm; m += +b.dataset.cm; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } S.cm = [y, m]; render(); }
+  else if (b.dataset.day) { S.date = [S.cm[0], S.cm[1], +b.dataset.day]; render(); }
+  else if (b.dataset.rs) { S.rashi = +b.dataset.rs; saveS(); render(); }
+  else if (b.dataset.my) { S.my = (S.my || todayLocal()[0]) + +b.dataset.my; render(); }
+  else if (b.dataset.mf) { S.mf = b.dataset.mf; render(); }
+  else if (b.dataset.vy) { S.vy = (S.vy || curVS()) + +b.dataset.vy; render(); }
+  else if (b.id === 'vcopy') { navigator.clipboard?.writeText($('vtext').textContent).then(() => { b.textContent = U().copied; }, () => {}); }
+  else if (b.dataset.fy) { S.fy = (S.fy || todayLocal()[0]) + +b.dataset.fy; render(); }
+  else if (b.dataset.jump) { S.date = b.dataset.jump.split('-').map(Number); setView('today'); }
+  else if (b.dataset.view) { e.preventDefault(); setView(b.dataset.view); }
+  else if (b.id === 'copyb') { navigator.clipboard?.writeText($('stext').textContent).then(() => { b.textContent = U().copied; }, () => { const r = document.createRange(); r.selectNodeContents($('stext')); getSelection().removeAllRanges(); getSelection().addRange(r); }); }
+  else if (b.id === 'langb') { S.lang = S.lang === 'gu' ? 'en' : 'gu'; saveS(); render(); }
+  else if (b.id === 'csave') {
+    const lat = parseFloat($('clat').value), lon = parseFloat($('clon').value), tz = parseFloat($('ctz').value);
+    if (isNaN(lat) || isNaN(lon) || isNaN(tz) || Math.abs(lat) > 66 || Math.abs(lon) > 180) { $('cerr').textContent = S.lang === 'gu' ? 'સાચા આંકડા લખો' : 'Enter valid numbers'; return; }
+    S.custom = { name: $('cname').value.trim() || 'Custom', gname: $('cname').value.trim() || 'મારું સ્થળ', lat, lon, tz }; S.city = -1; saveS(); $('dlg').close(); render();
+  } else if (b.id === 'cclose') $('dlg').close();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'dinp' && e.target.value) { S.date = e.target.value.split('-').map(Number); S.cm = null; render(); }
+  if (e.target.id === 'vratc') { S.vrat = e.target.checked; saveS(); render(); }
+  if (e.target.id === 'city') {
+    const v = +e.target.value;
+    if (v === -2) { const u = U(); $('dlgb').innerHTML = `<h3>${u.custom}</h3><label>${u.name}<input id="cname" value="${esc(S.custom?.name || '')}"></label><label>${u.lat}<input id="clat" inputmode="decimal" value="${S.custom?.lat ?? ''}" placeholder="23.02"></label><label>${u.lon}<input id="clon" inputmode="decimal" value="${S.custom?.lon ?? ''}" placeholder="72.57"></label><label>${u.tz}<input id="ctz" inputmode="decimal" value="${S.custom?.tz ?? 5.5}"></label><p id="cerr" class="err"></p><div class="btns"><button class="pb" id="csave">${u.save}</button><button class="pb alt" id="cclose">✕</button></div>`; $('dlg').showModal(); e.target.value = S.city; return; }
+    S.city = v; saveS(); render();
+  }
+});
+document.addEventListener('keydown', e => { if (e.target.matches('input,select')) return; if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+function setView(v) { S.view = v; if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); render(); scrollTo(0, 0); }
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS[h] && h !== S.view) { S.view = h; render(); } });
+{ const h = location.hash.slice(1); if (VIEWS[h]) S.view = h; }
+window.claude?.hot?.snapshot?.(() => ({ date: S.date, view: S.view, cm: S.cm }));
+const boot = d => { if (d && d.view) { S.date = d.date; S.view = d.view; S.cm = d.cm; } render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(null);
+setInterval(() => { if (S.view === 'today' || S.view === 'choghadiya' || S.view === 'muhurat') { if (!document.querySelector('input:focus,select:focus')) render(); } }, 60000);
+
+}
+</script>
+</body>
+</html>
