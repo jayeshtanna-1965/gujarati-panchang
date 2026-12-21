@@ -6,6 +6,13 @@
 <title>Gujarati Panchang</title>
 <meta name="claude:search" content="A Gujarati Panchang web app with a monthly calendar, daily tithi, nakshatra, yoga and karana, Choghadiya, Rahu Kaal, Hora, marriage and Vastu muhurat dates, Sade Sati status by rashi, and a yearly festival and vrat summary. Users pick a city, switch Gujarati, Hindi, Marathi or English, move day by day and share the day's panchang. Dark maroon and saffron look, similar to printed Gujarati panchangs and calendar apps.">
 <meta name="theme-color" content="#1a0b0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="પંચાંગ">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Hind:wght@400;500;600;700&family=Mukta+Vaani:wght@700;800&display=swap">
 <style>
@@ -50,6 +57,7 @@ button,select,input{font:inherit;color:inherit}
   <button id="palb" type="button" aria-label="Colour theme and text size"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1-.9-1.4-.9-2.3 0-.8.6-1.4 1.5-1.4H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.4" fill="#ff7a1a"/><circle cx="10" cy="7" r="1.4" fill="#f5b942"/><circle cx="14.5" cy="7" r="1.4" fill="#3fcf85"/><circle cx="17" cy="10.5" r="1.4" fill="#7fb2ff"/></svg></button>
   <select id="langs" aria-label="Language / ભાષા" data-nt><option value="gu">ગુજરાતી</option><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="en">English</option></select>
 </div><nav id="tabs"></nav></header>
+<div id="inst" hidden><div class="instin"><img src="icon-192.png" alt="" width="40" height="40"><p><b id="instt">પંચાંગ એપ ઇન્સ્ટોલ કરો</b><small id="insts">હોમ સ્ક્રીન પરથી ખોલો, ઇન્ટરનેટ વગર પણ ચાલે</small></p><button type="button" class="pb" id="instb">ઇન્સ્ટોલ</button><button type="button" class="ib" id="instx" aria-label="Close">✕</button></div></div>
 
 <style>
 main{max-width:1240px;margin:auto;padding:16px}
@@ -162,6 +170,13 @@ footer{max-width:1240px;margin:auto;padding:8px 16px 20px;color:var(--mut);font-
 :root[data-pal=contrast]{color-scheme:dark;--bg:#000;--bg2:#111;--card:#0a0a0a;--ink:#fff;--mut:#e6e6e6;--line:#8a8a8a;--acc:#ffb000;--gold:#ffd600;--sun:#ffd600;--good:#00e676;--bad:#ff5252;--neu:#40c4ff;--viv:#ff80ab;--gri:#18ffff;--bho:#ffab40}
 @media (prefers-color-scheme:light){:root:not([data-pal]):not([data-theme=dark]){color-scheme:light;--bg:#fff6ee;--bg2:#ffe9d6;--card:#ffffff;--ink:#2b0f14;--mut:#7a5550;--line:#f0d6c6;--acc:#d9480f;--gold:#b7791f;--sun:#f08c00;--good:#11875a;--bad:#c92a3e;--neu:#2b6cb0;--viv:#d6336c;--gri:#0c8599;--bho:#a0612a}}
 main,footer{zoom:var(--z,1)}
+#inst{background:var(--bg2);border-bottom:1px solid var(--line)}
+.instin{max-width:1240px;margin:auto;display:flex;align-items:center;gap:10px;padding:8px 16px}
+.instin img{border-radius:10px;flex:none}.instin p{margin:0;flex:1;line-height:1.3}.instin small{display:block;color:var(--mut);font-size:13px}
+.instin .ib{width:36px;height:36px;font-size:16px}
+.steps{margin:8px 0 14px;padding-inline-start:22px}.steps li{margin:8px 0}
+.steps svg{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:var(--acc);stroke-width:2}
+
 .sub{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .sg{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
 .sg.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -688,6 +703,7 @@ function render() {
   $('brand').textContent = S.lang === 'gu' ? 'ગુજરાતી પંચાંગ' : 'Gujarati Panchang';
   $('langs').value = S.out;
   applyLook();
+  showInstall();
   $('city').innerHTML = CITIES.map((c, i) => `<option value="${i}"${S.city === i ? ' selected' : ''}>${S.lang === 'gu' ? c[1] : c[0]}</option>`).join('') + (S.custom ? `<option value="-1"${S.city === -1 ? ' selected' : ''}>${esc(S.custom.name)}</option>` : '') + `<option value="-2">+ ${u.custom}</option>`;
   const labels = { today: u.today, calendar: u.cal, choghadiya: u.cho, muhurat: u.muh, festivals: u.fest, sade: S.lang === 'gu' ? 'સાડાસાતી' : 'Sade Sati' };
   $('tabs').innerHTML = TABS.map(k => `<a href="#${k}" class="tab${(GROUP[S.view] || S.view) === k ? ' on' : ''}" data-view="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${labels[k]}</span></a>`).join('');
@@ -926,6 +942,10 @@ const TR = {
   'અમાસ: પિતૃ તર્પણ; સોમવારે આવે તો સોમવતી અમાસ.': ['अमावस्या: पितृ तर्पण; सोमवार को हो तो सोमवती अमावस्या।', 'अमावास्या: पितृ तर्पण; सोमवारी आल्यास सोमवती अमावास्या.'],
   'પ્રદોષ: તેરસે સૂર્યાસ્ત સમયે શિવ પૂજા.': ['प्रदोष: त्रयोदशी को सूर्यास्त के समय शिव पूजा।', 'प्रदोष: त्रयोदशीला सूर्यास्ताच्या वेळी शिवपूजा.'],
   // headings and UI
+  'પંચાંગ એપ ઇન્સ્ટોલ કરો': ['पंचांग ऐप इंस्टॉल करें', 'पंचांग ॲप इन्स्टॉल करा'], 'હોમ સ્ક્રીન પરથી ખોલો, ઇન્ટરનેટ વગર પણ ચાલે': ['होम स्क्रीन से खोलें, बिना इंटरनेट भी चलता है', 'होम स्क्रीनवरून उघडा, इंटरनेटशिवायही चालते'],
+  'ઇન્સ્ટોલ': ['इंस्टॉल', 'इन्स्टॉल'], 'કેવી રીતે?': ['कैसे?', 'कसे?'], 'iPhone પર ઇન્સ્ટોલ કરો': ['iPhone पर इंस्टॉल करें', 'iPhone वर इन्स्टॉल करा'],
+  'આ પેજ': ['यह पेज', 'हे पेज'], 'માં ખોલો': ['में खोलें', 'मध्ये उघडा'], 'નીચે': ['नीचे', 'खाली'], 'બટન દબાવો': ['बटन दबाएं', 'बटण दाबा'],
+  'પસંદ કરો': ['चुनें', 'निवडा'], 'ઉપર જમણે': ['ऊपर दाईं ओर', 'वर उजवीकडे'], 'દબાવો': ['दबाएं', 'दाबा'],
   'આપોઆપ (ઉપકરણ મુજબ)': ['स्वचालित (डिवाइस अनुसार)', 'आपोआप (डिव्हाइसनुसार)'], 'કુમકુમ ડાર્ક': ['कुमकुम डार्क', 'कुंकू डार्क'],
   'ચંદન લાઇટ': ['चंदन लाइट', 'चंदन लाइट'], 'કેસરી': ['केसरिया', 'केशरी'], 'રાત્રિ નીલ': ['रात्रि नील', 'रात्र निळा'],
   'તુલસી લીલો': ['तुलसी हरा', 'तुळशी हिरवा'], 'હાઈ કોન્ટ્રાસ્ટ': ['हाई कॉन्ट्रास्ट', 'उच्च कॉन्ट्रास्ट'],
@@ -1111,6 +1131,35 @@ function lookDialog() {
   if (!$('dlg').open) $('dlg').showModal();
 }
 
+
+// ===== Install as app (PWA) =====
+let deferredInstall = null, swOk = false;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function instDismissed() { try { return Date.now() - (+localStorage.getItem('gp-inst-x') || 0) < 14 * 864e5; } catch (e) { return false; } }
+function showInstall() {
+  const el = $('inst'); if (!el) return;
+  const can = !isStandalone() && swOk && (deferredInstall || isIOS) && !instDismissed();
+  el.hidden = !can;
+  if (can) { const gu = S.lang === 'gu'; $('instt').textContent = gu ? 'પંચાંગ એપ ઇન્સ્ટોલ કરો' : 'Install the Panchang app'; $('insts').textContent = gu ? 'હોમ સ્ક્રીન પરથી ખોલો, ઇન્ટરનેટ વગર પણ ચાલે' : 'Open from your home screen, works offline'; $('instb').textContent = isIOS && !deferredInstall ? (gu ? 'કેવી રીતે?' : 'How?') : (gu ? 'ઇન્સ્ટોલ' : 'Install'); }
+}
+function iosSteps() {
+  const gu = S.lang === 'gu';
+  const share = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11v9h12v-9"/></svg>', plus = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+  $('dlgb').innerHTML = `<h3>${gu ? 'iPhone પર ઇન્સ્ટોલ કરો' : 'Install on iPhone'}</h3><ol class="steps">
+   <li>${gu ? 'આ પેજ <b>Safari</b> માં ખોલો' : 'Open this page in <b>Safari</b>'}</li>
+   <li>${gu ? `નીચે ${share} <b>Share</b> બટન દબાવો` : `Tap the ${share} <b>Share</b> button`}</li>
+   <li>${gu ? `${plus} <b>Add to Home Screen</b> પસંદ કરો` : `Choose ${plus} <b>Add to Home Screen</b>`}</li>
+   <li>${gu ? 'ઉપર જમણે <b>Add</b> દબાવો' : 'Tap <b>Add</b> at the top right'}</li></ol>
+   <div class="btns"><button type="button" class="pb" id="cclose">${gu ? 'બંધ કરો' : 'Close'}</button></div>`;
+  $('dlg').showModal();
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; showInstall(); });
+addEventListener('appinstalled', () => { deferredInstall = null; $('inst').hidden = true; });
+if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').then(() => { swOk = true; showInstall(); }).catch(() => {});
+}
+
 // ===== Events =====
 function go(n) { S.date = n === 0 ? null : addDays(sel(), n); S.cm = null; render(); }
 document.addEventListener('click', e => {
@@ -1118,6 +1167,8 @@ document.addEventListener('click', e => {
   if (b.dataset.go !== undefined) go(+b.dataset.go);
   else if (b.dataset.cm) { let [y, m] = S.cm; m += +b.dataset.cm; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } S.cm = [y, m]; render(); }
   else if (b.dataset.day) { S.date = [S.cm[0], S.cm[1], +b.dataset.day]; render(); }
+  else if (b.id === 'instb') { if (deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; showInstall(); }); } else if (isIOS) iosSteps(); }
+  else if (b.id === 'instx') { try { localStorage.setItem('gp-inst-x', Date.now()); } catch (e) {} $('inst').hidden = true; }
   else if (b.id === 'palb') lookDialog();
   else if (b.dataset.palk) { S.pal = b.dataset.palk; saveS(); applyLook(); lookDialog(); }
   else if (b.dataset.zoom) { S.zoom = +b.dataset.zoom; saveS(); applyLook(); lookDialog(); }
