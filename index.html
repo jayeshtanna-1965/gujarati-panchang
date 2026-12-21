@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gujarati Panchang</title>
-<meta name="claude:search" content="A Gujarati Panchang web app with a monthly calendar, daily tithi, nakshatra, yoga and karana, Choghadiya, Rahu Kaal, Hora, marriage and Vastu muhurat dates, Sade Sati status by rashi, and a yearly festival and vrat summary. Users pick a city, switch Gujarati or English, move day by day and share the day's panchang. Dark maroon and saffron look, similar to printed Gujarati panchangs and calendar apps.">
+<meta name="claude:search" content="A Gujarati Panchang web app with a monthly calendar, daily tithi, nakshatra, yoga and karana, Choghadiya, Rahu Kaal, Hora, marriage and Vastu muhurat dates, Sade Sati status by rashi, and a yearly festival and vrat summary. Users pick a city, switch Gujarati, Hindi, Marathi or English, move day by day and share the day's panchang. Dark maroon and saffron look, similar to printed Gujarati panchangs and calendar apps.">
 <meta name="theme-color" content="#1a0b0e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Mukta+Vaani:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Hind:wght@400;500;600;700&family=Mukta+Vaani:wght@700;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1a0b0e;--bg2:#241014;--card:#2b141a;--ink:#f8ece2;--mut:#c9ab9f;--line:#4a2a30;--acc:#ff7a1a;--gold:#f5b942;--sun:#ffb02e;--good:#3fcf85;--bad:#ff5a6e;--neu:#7fb2ff}
 :root[data-theme=light]{color-scheme:light;--bg:#fff6ee;--bg2:#ffe9d6;--card:#ffffff;--ink:#2b0f14;--mut:#7a5550;--line:#f0d6c6;--acc:#d9480f;--gold:#b7791f;--sun:#f08c00;--good:#11875a;--bad:#c92a3e;--neu:#2b6cb0}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3{font-family:"Mukta Vaani","Hind Vadodara",sans-serif;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hind Vadodara","Hind","Noto Sans Gujarati","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Mukta Vaani","Hind Vadodara","Hind",sans-serif;line-height:1.1;margin:0}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -31,15 +31,24 @@ button,select,input{font:inherit;color:inherit}
 .tab{display:flex;align-items:center;gap:6px;padding:10px 14px;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;font-weight:600;min-height:44px}
 .tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab.on{color:var(--acc);border-color:var(--acc)}
-#langb{min-width:48px;font-weight:700;color:var(--gold)}
-@media(max-width:520px){.topin{flex-wrap:nowrap;gap:6px;padding:8px 12px}.top select{max-width:42vw}.logo svg{width:28px;height:28px}#brand{font-size:18px}}
+#langs{font-weight:700;color:var(--gold)}
+#palb{width:44px;padding:0;display:grid;place-items:center;color:var(--ink)}
+.pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.pal{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;text-align:start;background:none}
+.pal.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.pal .pv{display:flex;gap:4px;padding:10px;align-items:center}.pal .pv i{width:16px;height:16px;border-radius:50%}.pal .pv b{flex:1;height:10px;border-radius:5px}
+.pal span{display:block;padding:6px 10px;font-weight:600;font-size:14px;background:var(--bg);color:var(--ink)}
+.zs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+@media(max-width:430px){#brand{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.top select{max-width:none}}
+@media(max-width:520px){.topin{flex-wrap:nowrap;gap:6px;padding:8px 12px}.top select{max-width:34vw}.logo svg{width:28px;height:28px}#brand{font-size:18px}}
 @media(max-width:760px){#tabs{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;z-index:6}
 .tab{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;border:0;flex:1}.tab svg{width:22px;height:22px}#brand{font-size:19px}}
 </style>
 <header class="top"><div class="topin">
   <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="#ff7a1a"/><g stroke="#f5b942" stroke-width="2.4" stroke-linecap="round"><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M8 32l3.5-3.5M28.5 11.5L32 8"/></g></svg><h1 id="brand">ગુજરાતી પંચાંગ</h1></div>
   <select id="city" aria-label="City"></select>
-  <button id="langb" type="button">EN</button>
+  <button id="palb" type="button" aria-label="Colour theme and text size"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1-.9-1.4-.9-2.3 0-.8.6-1.4 1.5-1.4H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="11" r="1.4" fill="#ff7a1a"/><circle cx="10" cy="7" r="1.4" fill="#f5b942"/><circle cx="14.5" cy="7" r="1.4" fill="#3fcf85"/><circle cx="17" cy="10.5" r="1.4" fill="#7fb2ff"/></svg></button>
+  <select id="langs" aria-label="Language / ભાષા" data-nt><option value="gu">ગુજરાતી</option><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="en">English</option></select>
 </div><nav id="tabs"></nav></header>
 
 <style>
@@ -145,6 +154,14 @@ footer{max-width:1240px;margin:auto;padding:8px 16px 20px;color:var(--mut);font-
 <style>
 :root{--viv:#ff6fae;--gri:#2ec4b6;--bho:#d79b5e}
 :root[data-theme=light]{--viv:#d6336c;--gri:#0c8599;--bho:#a0612a}
+:root[data-pal=maroon]{color-scheme:dark;--bg:#1a0b0e;--bg2:#241014;--card:#2b141a;--ink:#f8ece2;--mut:#c9ab9f;--line:#4a2a30;--acc:#ff7a1a;--gold:#f5b942;--sun:#ffb02e;--good:#3fcf85;--bad:#ff5a6e;--neu:#7fb2ff;--viv:#ff6fae;--gri:#2ec4b6;--bho:#d79b5e}
+:root[data-pal=light]{color-scheme:light;--bg:#fff6ee;--bg2:#ffe9d6;--card:#ffffff;--ink:#2b0f14;--mut:#7a5550;--line:#f0d6c6;--acc:#d9480f;--gold:#b7791f;--sun:#f08c00;--good:#11875a;--bad:#c92a3e;--neu:#2b6cb0;--viv:#d6336c;--gri:#0c8599;--bho:#a0612a}
+:root[data-pal=saffron]{color-scheme:light;--bg:#fff3e0;--bg2:#ffe0b2;--card:#fffaf3;--ink:#3b1a00;--mut:#8a5a2b;--line:#f3cf9f;--acc:#e65100;--gold:#a15c00;--sun:#ff8f00;--good:#2e7d32;--bad:#c62828;--neu:#1565c0;--viv:#c2185b;--gri:#00838f;--bho:#8d4f1c}
+:root[data-pal=midnight]{color-scheme:dark;--bg:#0d1424;--bg2:#15203a;--card:#1a2742;--ink:#eef2ff;--mut:#a9b6d6;--line:#2c3c62;--acc:#ff9f43;--gold:#ffd479;--sun:#ffc94a;--good:#4ade80;--bad:#ff6b81;--neu:#7cc4ff;--viv:#ff7eb6;--gri:#3dd6c6;--bho:#e0a96d}
+:root[data-pal=tulsi]{color-scheme:dark;--bg:#0f1a14;--bg2:#15261c;--card:#1b2f23;--ink:#effaf2;--mut:#a8c7b2;--line:#2d4a37;--acc:#f4a62a;--gold:#f6d365;--sun:#ffcf4a;--good:#5be08f;--bad:#ff6b6b;--neu:#7fb2ff;--viv:#ff7eb6;--gri:#4fd1c5;--bho:#e0a96d}
+:root[data-pal=contrast]{color-scheme:dark;--bg:#000;--bg2:#111;--card:#0a0a0a;--ink:#fff;--mut:#e6e6e6;--line:#8a8a8a;--acc:#ffb000;--gold:#ffd600;--sun:#ffd600;--good:#00e676;--bad:#ff5252;--neu:#40c4ff;--viv:#ff80ab;--gri:#18ffff;--bho:#ffab40}
+@media (prefers-color-scheme:light){:root:not([data-pal]):not([data-theme=dark]){color-scheme:light;--bg:#fff6ee;--bg2:#ffe9d6;--card:#ffffff;--ink:#2b0f14;--mut:#7a5550;--line:#f0d6c6;--acc:#d9480f;--gold:#b7791f;--sun:#f08c00;--good:#11875a;--bad:#c92a3e;--neu:#2b6cb0;--viv:#d6336c;--gri:#0c8599;--bho:#a0612a}}
+main,footer{zoom:var(--z,1)}
 .sub{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .sg{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:600;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
 .sg.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -394,9 +411,10 @@ const RULES = [
 ];
 
 // ===== State =====
-const S = { lang: 'gu', city: 0, custom: null, view: 'today', date: null, vrat: true, cm: null, rashi: null };
-try { Object.assign(S, JSON.parse(localStorage.getItem('gp-settings') || '{}')); } catch (e) {}
-const saveS = () => { try { localStorage.setItem('gp-settings', JSON.stringify({ lang: S.lang, city: S.city, custom: S.custom, vrat: S.vrat, rashi: S.rashi })); } catch (e) {} };
+const S = { lang: 'gu', out: 'gu', city: 0, custom: null, view: 'today', date: null, vrat: true, cm: null, rashi: null };
+try { const sv = JSON.parse(localStorage.getItem('gp-settings') || '{}'); Object.assign(S, sv); if (!sv.out) S.out = S.lang; } catch (e) {}
+S.lang = S.out === 'en' ? 'en' : 'gu';
+const saveS = () => { try { localStorage.setItem('gp-settings', JSON.stringify({ lang: S.lang, out: S.out, city: S.city, custom: S.custom, vrat: S.vrat, rashi: S.rashi, pal: S.pal, zoom: S.zoom })); } catch (e) {} };
 const loc = () => { if (S.city === -1 && S.custom) return S.custom; const c = CITIES[S.city] || CITIES[0]; return { name: c[0], gname: c[1], lat: c[2], lon: c[3], tz: c[4] }; };
 const T = () => S.lang === 'gu' ? GU : EN, U = () => UI[S.lang];
 const num = s => S.lang === 'gu' ? String(s).replace(/\d/g, d => '૦૧૨૩૪૫૬૭૮૯'[d]) : String(s);
@@ -666,9 +684,10 @@ const VIEWS = { today: viewToday, calendar: viewCal, choghadiya: viewCho, muhura
 const TABS = ['today', 'calendar', 'choghadiya', 'muhurat', 'festivals', 'sade'], GROUP = { shubh: 'muhurat', vrat: 'festivals' };
 function render() {
   const u = U();
-  document.documentElement.lang = S.lang === 'gu' ? 'gu' : 'en';
+  document.documentElement.lang = S.out;
   $('brand').textContent = S.lang === 'gu' ? 'ગુજરાતી પંચાંગ' : 'Gujarati Panchang';
-  $('langb').textContent = S.lang === 'gu' ? 'EN' : 'ગુ'; $('langb').setAttribute('aria-label', S.lang === 'gu' ? 'Switch to English' : 'ગુજરાતીમાં બદલો');
+  $('langs').value = S.out;
+  applyLook();
   $('city').innerHTML = CITIES.map((c, i) => `<option value="${i}"${S.city === i ? ' selected' : ''}>${S.lang === 'gu' ? c[1] : c[0]}</option>`).join('') + (S.custom ? `<option value="-1"${S.city === -1 ? ' selected' : ''}>${esc(S.custom.name)}</option>` : '') + `<option value="-2">+ ${u.custom}</option>`;
   const labels = { today: u.today, calendar: u.cal, choghadiya: u.cho, muhurat: u.muh, festivals: u.fest, sade: S.lang === 'gu' ? 'સાડાસાતી' : 'Sade Sati' };
   $('tabs').innerHTML = TABS.map(k => `<a href="#${k}" class="tab${(GROUP[S.view] || S.view) === k ? ' on' : ''}" data-view="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${labels[k]}</span></a>`).join('');
@@ -890,6 +909,208 @@ function subNav(main) {
   return items.map(([k, l]) => `<a href="#${k}" class="sg${S.view === k ? ' on' : ''}" data-view="${k}">${l}</a>`).join('');
 }
 
+// ===== Hindi / Marathi translation layer =====
+// Gujarati phrase -> [Hindi, Marathi]. Anything not listed is converted from Gujarati script to Devanagari.
+const TR = {
+  // long sentences
+  'નિયમો: શુભ નક્ષત્ર, તિથિ, વાર અને યોગ (દિવસ દરમિયાન); અધિક માસ, કમુરતાં, ચાતુર્માસ, હોળાષ્ટક, ગુરુ-શુક્ર અસ્ત ટાળ્યા છે. લગ્ન કે ગૃહપ્રવેશનો ચોક્કસ સમય (લગ્ન કુંડળી, વર-કન્યા ગુણ મેળાપ) માટે જ્યોતિષીની સલાહ જરૂર લેવી.': ['नियम: शुभ नक्षत्र, तिथि, वार और योग (दिन के दौरान); अधिक मास, खरमास, चातुर्मास, होलाष्टक, गुरु-शुक्र अस्त वर्जित हैं। विवाह या गृहप्रवेश का सटीक समय (लग्न कुंडली, वर-कन्या गुण मिलान) के लिए ज्योतिषी से अवश्य सलाह लें।', 'नियम: शुभ नक्षत्र, तिथी, वार आणि योग (दिवसभरात); अधिक मास, खरमास, चातुर्मास, होलाष्टक, गुरु-शुक्र अस्त टाळले आहेत. विवाह किंवा गृहप्रवेशाची नेमकी वेळ (लग्न कुंडली, वधू-वर गुणमिलन) यासाठी ज्योतिषांचा सल्ला अवश्य घ्या.'],
+  'ઉપાય તરીકે પરંપરામાં શનિવારે હનુમાન ચાલીસા, શનિ મંત્ર જાપ, તેલ દાન અને જરૂરિયાતમંદોને મદદ કરવાનું કહેવાય છે.': ['परंपरागत उपाय: शनिवार को हनुमान चालीसा, शनि मंत्र जाप, तेल दान और जरूरतमंदों की मदद।', 'पारंपरिक उपाय: शनिवारी हनुमान चालीसा, शनि मंत्र जप, तेल दान आणि गरजूंना मदत.'],
+  'વદ ચોથ (સંકષ્ટ ચતુર્થી): ચંદ્રોદય પછી ચંદ્ર દર્શન કરી વ્રત છોડાય. મંગળવારે આવે તો અંગારકી.': ['कृष्ण चतुर्थी (संकष्टी): चंद्रोदय के बाद चंद्र दर्शन कर व्रत खोला जाता है। मंगलवार को हो तो अंगारकी।', 'वद्य चतुर्थी (संकष्टी): चंद्रोदयानंतर चंद्रदर्शन करून उपवास सोडतात. मंगळवारी आल्यास अंगारकी.'],
+  'અમૃત, શુભ, લાભ અને ચલ ચોઘડિયા શુભ કાર્ય માટે ઉત્તમ ગણાય છે. ઉદ્વેગ, કાળ અને રોગ ટાળવા.': ['अमृत, शुभ, लाभ और चल चौघड़िया शुभ कार्य के लिए उत्तम माने जाते हैं। उद्वेग, काल और रोग से बचें।', 'अमृत, शुभ, लाभ आणि चल चौघडिया शुभ कार्यासाठी उत्तम मानले जातात. उद्वेग, काळ आणि रोग टाळावेत.'],
+  'સૂર્યોદય આધારિત તિથિ, લાહિરી અયનાંશ. ધાર્મિક વિધિ માટે સ્થાનિક પંડિતની સલાહ લેવી.': ['सूर्योदय आधारित तिथि, लाहिरी अयनांश। धार्मिक अनुष्ठान के लिए स्थानीय पंडित से सलाह लें।', 'सूर्योदयावर आधारित तिथी, लाहिरी अयनांश. धार्मिक विधींसाठी स्थानिक गुरुजींचा सल्ला घ्या.'],
+  'ગુરુ, શુક્ર, બુધ અને ચંદ્રની હોરા સામાન્ય રીતે શુભ ગણાય છે.': ['गुरु, शुक्र, बुध और चंद्र की होरा सामान्यतः शुभ मानी जाती है।', 'गुरु, शुक्र, बुध आणि चंद्राची होरा सामान्यतः शुभ मानली जाते.'],
+  'જન્મ રાશિ ખબર ન હોય તો નામના પહેલા અક્ષર પરથી રાશિ લઈ શકાય.': ['जन्म राशि न पता हो तो नाम के पहले अक्षर से राशि ली जा सकती है।', 'जन्म राशी माहीत नसल्यास नावाच्या पहिल्या अक्षरावरून राशी घेता येते.'],
+  'અગિયારસ: વિષ્ણુ ભગવાનનું વ્રત, બીજા દિવસે (બારસ) પારણાં.': ['एकादशी: भगवान विष्णु का व्रत, अगले दिन (द्वादशी) पारण।', 'एकादशी: भगवान विष्णूचे व्रत, दुसऱ्या दिवशी (द्वादशी) पारणे.'],
+  'સુદ ચોથ (વિનાયક ચતુર્થી): ગણેશજીનું વ્રત, બપોરે પૂજા.': ['शुक्ल चतुर्थी (विनायक): गणेश जी का व्रत, दोपहर में पूजा।', 'शुद्ध चतुर्थी (विनायकी): गणपतीचे व्रत, दुपारी पूजा.'],
+  'પૂનમ: સત્યનારાયણ કથા, દાન-પુણ્ય માટે ઉત્તમ.': ['पूर्णिमा: सत्यनारायण कथा, दान-पुण्य के लिए उत्तम।', 'पौर्णिमा: सत्यनारायण पूजा, दानधर्मासाठी उत्तम.'],
+  'અમાસ: પિતૃ તર્પણ; સોમવારે આવે તો સોમવતી અમાસ.': ['अमावस्या: पितृ तर्पण; सोमवार को हो तो सोमवती अमावस्या।', 'अमावास्या: पितृ तर्पण; सोमवारी आल्यास सोमवती अमावास्या.'],
+  'પ્રદોષ: તેરસે સૂર્યાસ્ત સમયે શિવ પૂજા.': ['प्रदोष: त्रयोदशी को सूर्यास्त के समय शिव पूजा।', 'प्रदोष: त्रयोदशीला सूर्यास्ताच्या वेळी शिवपूजा.'],
+  // headings and UI
+  'આપોઆપ (ઉપકરણ મુજબ)': ['स्वचालित (डिवाइस अनुसार)', 'आपोआप (डिव्हाइसनुसार)'], 'કુમકુમ ડાર્ક': ['कुमकुम डार्क', 'कुंकू डार्क'],
+  'ચંદન લાઇટ': ['चंदन लाइट', 'चंदन लाइट'], 'કેસરી': ['केसरिया', 'केशरी'], 'રાત્રિ નીલ': ['रात्रि नील', 'रात्र निळा'],
+  'તુલસી લીલો': ['तुलसी हरा', 'तुळशी हिरवा'], 'હાઈ કોન્ટ્રાસ્ટ': ['हाई कॉन्ट्रास्ट', 'उच्च कॉन्ट्रास्ट'],
+  'રંગ અને દેખાવ': ['रंग और दिखावट', 'रंग आणि दिसणे'], 'અક્ષરનું કદ': ['अक्षर का आकार', 'अक्षरांचा आकार'],
+  'નાનું': ['छोटा', 'लहान'], 'મોટું': ['बड़ा', 'मोठा'], 'વધુ મોટું': ['और बड़ा', 'आणखी मोठा'], 'બંધ કરો': ['बंद करें', 'बंद करा'],
+  'આજે કોઈ મુખ્ય તહેવાર નથી': ['आज कोई प्रमुख त्योहार नहीं', 'आज कोणताही प्रमुख सण नाही'],
+  'તમારી ચંદ્ર રાશિ પસંદ કરો': ['अपनी चंद्र राशि चुनें', 'तुमची चंद्र राशी निवडा'],
+  'તમારી ચંદ્ર રાશિ': ['आपकी चंद्र राशि', 'तुमची चंद्र राशी'],
+  'હાલ બધી રાશિની સ્થિતિ': ['सभी राशियों की वर्तमान स्थिति', 'सर्व राशींची सध्याची स्थिती'],
+  'મુહૂર્ત ન હોય તેવા સમયગાળા': ['जिन अवधियों में मुहूर्त नहीं', 'मुहूर्त नसलेले कालावधी'],
+  'લગ્ન અને વાસ્તુ મુહૂર્ત': ['विवाह और वास्तु मुहूर्त', 'विवाह आणि वास्तु मुहूर्त'],
+  'લગ્ન / વાસ્તુ મુહૂર્ત': ['विवाह / वास्तु मुहूर्त', 'विवाह / वास्तु मुहूर्त'],
+  'પુષ્ય યોગ અને વિશેષ અમાસ': ['पुष्य योग और विशेष अमावस्या', 'पुष्य योग आणि विशेष अमावास्या'],
+  'ચંદ્ર, સૂર્ય અને સંવત': ['चंद्र, सूर्य और संवत', 'चंद्र, सूर्य आणि संवत'],
+  'બુધવારે અભિજિત ટાળવું': ['बुधवार को अभिजित न लें', 'बुधवारी अभिजित टाळावा'],
+  'આ મહિને મુહૂર્ત નથી': ['इस महीने मुहूर्त नहीं', 'या महिन्यात मुहूर्त नाही'],
+  'મુખ્ય મુહૂર્ત નથી': ['कोई प्रमुख मुहूर्त नहीं', 'प्रमुख मुहूर्त नाही'],
+  'પંચાંગ તૈયાર થાય છે': ['पंचांग तैयार हो रहा है', 'पंचांग तयार होत आहे'],
+  'આજનું પંચાંગ મોકલો': ['आज का पंचांग भेजें', 'आजचे पंचांग पाठवा'],
+  'દિવસનો સમય નકશો': ['दिन का समय-चित्र', 'दिवसाचा वेळ-नकाशा'],
+  'દિવસના ચોઘડિયા': ['दिन के चौघड़िया', 'दिवसाचे चौघडिया'],
+  'રાત્રિના ચોઘડિયા': ['रात्रि के चौघड़िया', 'रात्रीचे चौघडिया'],
+  'પૂરું પંચાંગ જુઓ': ['पूरा पंचांग देखें', 'संपूर्ण पंचांग पहा'],
+  'તહેવાર અને વ્રત': ['त्योहार और व्रत', 'सण आणि व्रते'],
+  'વ્રત પણ બતાવો': ['व्रत भी दिखाएं', 'व्रतेही दाखवा'],
+  'ગણતરી ચાલે છે': ['गणना हो रही है', 'गणना सुरू आहे'],
+  'ટાળવાનો સમય': ['वर्जित समय', 'टाळण्याची वेळ'],
+  'શુભ સમય': ['शुभ समय', 'शुभ वेळ'],
+  'પંચક ચાલુ': ['पंचक चालू', 'पंचक सुरू'],
+  'દિશા શૂળ': ['दिशा शूल', 'दिशाशूल'],
+  'કૉપી કરો': ['कॉपी करें', 'कॉपी करा'],
+  'કૉપી થયું': ['कॉपी हो गया', 'कॉपी झाले'],
+  'પર મોકલો': ['पर भेजें', 'वर पाठवा'],
+  'બીજું સ્થળ': ['अन्य स्थान', 'इतर ठिकाण'],
+  'મારું સ્થળ': ['मेरा स्थान', 'माझे ठिकाण'],
+  'સ્થળ': ['स्थान', 'ठिकाण'],
+  'સાચવો': ['सहेजें', 'जतन करा'],
+  'સમય ઝોન (કલાક)': ['समय क्षेत्र (घंटे)', 'वेळ क्षेत्र (तास)'],
+  'સાચા આંકડા લખો': ['सही अंक लिखें', 'योग्य आकडे लिहा'],
+  'આજના સમય': ['आज के समय', 'आजच्या वेळा'],
+  'તહેવાર યાદી': ['त्योहार सूची', 'सणांची यादी'],
+  'જાણવા જેવું': ['जानने योग्य', 'जाणून घ्या'],
+  'કારતક થી આસો': ['कार्तिक से आश्विन', 'कार्तिक ते आश्विन'],
+  'પ્રદોષ વ્રત': ['प्रदोष व्रत', 'प्रदोष व्रत'],
+  'ગુજરાતી પંચાંગ': ['पंचांग', 'पंचांग'],
+  'ગુજરાતીમાં બદલો': ['भाषा बदलें', 'भाषा बदला'],
+  'કેલેન્ડર': ['कैलेंडर', 'दिनदर्शिका'],
+  'ચોઘડિયા': ['चौघड़िया', 'चौघडिया'],
+  'તહેવાર': ['त्योहार', 'सण'],
+  'આજ': ['आज', 'आज'],
+  'સુધી': ['तक', 'पर्यंत'],
+  'પછી': ['फिर', 'नंतर'],
+  'હાલ': ['अभी', 'सध्या'],
+  'બધા': ['सभी', 'सर्व'],
+  'દિવસ': ['दिन', 'दिवस'],
+  'વિશેષ': ['विशेष', 'विशेष'],
+  'યમઘંટ': ['यमगंड', 'यमगंड'],
+  'રાહુ કાળ': ['राहु काल', 'राहुकाळ'],
+  'ગુલિક કાળ': ['गुलिक काल', 'गुलिक काळ'],
+  'અમાંત': ['अमांत', 'अमांत'],
+  'રાશિમાં': ['राशि में', 'राशीत'],
+  // paksha / tithi
+  'સુદ ચોથ': ['शुक्ल चतुर्थी', 'शुद्ध चतुर्थी'], 'વદ ચોથ': ['कृष्ण चतुर्थी', 'वद्य चतुर्थी'],
+  'સુદ અગિયારસ': ['शुक्ल एकादशी', 'शुद्ध एकादशी'], 'વદ અગિયારસ': ['कृष्ण एकादशी', 'वद्य एकादशी'],
+  'સુદ': ['शुक्ल', 'शुद्ध'], 'વદ': ['कृष्ण', 'वद्य'], 'સુ': ['शु', 'शु'], 'વ': ['कृ', 'व'],
+  'પડવો': ['प्रतिपदा', 'प्रतिपदा'], 'બીજ': ['द्वितीया', 'द्वितीया'], 'ત્રીજ': ['तृतीया', 'तृतीया'], 'ચોથ': ['चतुर्थी', 'चतुर्थी'],
+  'પાંચમ': ['पंचमी', 'पंचमी'], 'છઠ': ['षष्ठी', 'षष्ठी'], 'સાતમ': ['सप्तमी', 'सप्तमी'], 'આઠમ': ['अष्टमी', 'अष्टमी'],
+  'નોમ': ['नवमी', 'नवमी'], 'દશમ': ['दशमी', 'दशमी'], 'અગિયારસ': ['एकादशी', 'एकादशी'], 'બારસ': ['द्वादशी', 'द्वादशी'],
+  'તેરસ': ['त्रयोदशी', 'त्रयोदशी'], 'ચૌદસ': ['चतुर्दशी', 'चतुर्दशी'], 'પૂનમ': ['पूर्णिमा', 'पौर्णिमा'], 'અમાસ': ['अमावस्या', 'अमावास्या'],
+  // lunar months
+  'ચૈત્ર': ['चैत्र', 'चैत्र'], 'વૈશાખ': ['वैशाख', 'वैशाख'], 'જેઠ': ['ज्येष्ठ', 'ज्येष्ठ'], 'અષાઢ': ['आषाढ़', 'आषाढ'],
+  'શ્રાવણ': ['श्रावण', 'श्रावण'], 'ભાદરવો': ['भाद्रपद', 'भाद्रपद'], 'આસો': ['आश्विन', 'आश्विन'], 'કારતક': ['कार्तिक', 'कार्तिक'],
+  'માગશર': ['मार्गशीर्ष', 'मार्गशीर्ष'], 'પોષ': ['पौष', 'पौष'], 'મહા': ['माघ', 'माघ'], 'ફાગણ': ['फाल्गुन', 'फाल्गुन'],
+  // gregorian months
+  'જાન્યુઆરી': ['जनवरी', 'जानेवारी'], 'ફેબ્રુઆરી': ['फरवरी', 'फेब्रुवारी'], 'માર્ચ': ['मार्च', 'मार्च'], 'એપ્રિલ': ['अप्रैल', 'एप्रिल'],
+  'મે': ['मई', 'मे'], 'જૂન': ['जून', 'जून'], 'જુલાઈ': ['जुलाई', 'जुलै'], 'ઓગસ્ટ': ['अगस्त', 'ऑगस्ट'], 'સપ્ટેમ્બર': ['सितंबर', 'सप्टेंबर'],
+  'ઓક્ટોબર': ['अक्टूबर', 'ऑक्टोबर'], 'નવેમ્બર': ['नवंबर', 'नोव्हेंबर'], 'ડિસેમ્બર': ['दिसंबर', 'डिसेंबर'],
+  // rashi, nakshatra, misc words
+  'ધન': ['धनु', 'धनु'], 'રાશિ': ['राशि', 'राशी'], 'મૂળ': ['मूल', 'मूळ'], 'શૂળ': ['शूल', 'शूल'], 'ગંડ': ['गंड', 'गंड'],
+  'વિષ્ટિ (ભદ્રા)': ['विष्टि (भद्रा)', 'विष्टी (भद्रा)'], 'કિંસ્તુઘ્ન': ['किंस्तुघ्न', 'किंस्तुघ्न'],
+  // festivals
+  'બેસતું વર્ષ (નૂતન વર્ષ)': ['गुजराती नववर्ष (बेसतु वर्ष)', 'गुजराती नववर्ष (बेसतु वर्ष)'],
+  'ભાઈબીજ': ['भाई दूज', 'भाऊबीज'], 'લાભ પાંચમ': ['लाभ पंचमी', 'लाभ पंचमी'],
+  'દેવ ઊઠી અગિયારસ': ['देवउठनी एकादशी', 'प्रबोधिनी (कार्तिकी) एकादशी'],
+  'દેવ દિવાળી – કાર્તિકી પૂનમ': ['देव दीपावली – कार्तिक पूर्णिमा', 'त्रिपुरारी पौर्णिमा – देव दिवाळी'],
+  'પોષી પૂનમ': ['पौष पूर्णिमा', 'पौष पौर्णिमा'], 'માઘી પૂનમ': ['माघ पूर्णिमा', 'माघी पौर्णिमा'],
+  'મહા શિવરાત્રી': ['महाशिवरात्रि', 'महाशिवरात्री'], 'માસિક શિવરાત્રી': ['मासिक शिवरात्रि', 'मासिक शिवरात्री'],
+  'હોળી – હોલિકા દહન': ['होली – होलिका दहन', 'होळी – होलिका दहन'], 'હોળી': ['होली', 'होळी'], 'ધુળેટી': ['धुलेंडी (रंगोत्सव)', 'धुलिवंदन'],
+  'ચૈત્રી નવરાત્રી આરંભ – ગુડી પડવો': ['चैत्र नवरात्रि आरंभ – गुड़ी पड़वा', 'चैत्र नवरात्र आरंभ – गुढीपाडवा'],
+  'અખાત્રીજ': ['अक्षय तृतीया', 'अक्षय्य तृतीया'], 'બુદ્ધ પૂર્ણિમા': ['बुद्ध पूर्णिमा', 'बुद्ध पौर्णिमा'],
+  'નિર્જળા એકાદશી': ['निर्जला एकादशी', 'निर्जला एकादशी'], 'નિર્જળા': ['निर्जला', 'निर्जला'],
+  'વટ સાવિત્રી પૂનમ': ['वट सावित्री पूर्णिमा', 'वटपौर्णिमा'], 'વટ સાવિત્રી': ['वट सावित्री', 'वटपौर्णिमा'],
+  'અષાઢી બીજ – રથયાત્રા': ['आषाढ़ी बीज – रथयात्रा', 'आषाढी बीज – रथयात्रा'],
+  'દેવપોઢી અગિયારસ': ['देवशयनी एकादशी', 'आषाढी (देवशयनी) एकादशी'], 'દેવપોઢી': ['देवशयनी', 'देवशयनी'],
+  'ગુરુ પૂર્ણિમા': ['गुरु पूर्णिमा', 'गुरुपौर्णिमा'], 'રક્ષાબંધન': ['रक्षाबंधन', 'रक्षाबंधन (नारळी पौर्णिमा)'],
+  'બોળ ચોથ': ['बोल चौथ', 'बोळ चौथ'], 'નાગ પાંચમ': ['नाग पंचमी', 'नागपंचमी'], 'રાંધણ છઠ': ['रांधण छठ', 'रांधण षष्ठी'],
+  'શીતળા સાતમ': ['शीतला सप्तमी', 'शीतला सप्तमी'], 'જન્માષ્ટમી': ['जन्माष्टमी', 'गोकुळाष्टमी'],
+  'શ્રાદ્ધ પક્ષ આરંભ': ['श्राद्ध पक्ष आरंभ', 'पितृपक्ष आरंभ'], 'સર્વપિતૃ અમાસ': ['सर्वपितृ अमावस्या', 'सर्वपित्री अमावास्या'],
+  'નવરાત્રી આરંભ – ઘટસ્થાપન': ['नवरात्रि आरंभ – घटस्थापना', 'नवरात्रारंभ – घटस्थापना'],
+  'દશેરા – વિજયાદશમી': ['दशहरा – विजयादशमी', 'दसरा – विजयादशमी'], 'શરદ પૂનમ': ['शरद पूर्णिमा', 'कोजागरी पौर्णिमा'],
+  'વાઘ બારસ': ['गोवत्स द्वादशी (वाघ बारस)', 'वसुबारस'], 'ધનતેરસ': ['धनतेरस', 'धनत्रयोदशी'],
+  'કાળી ચૌદસ': ['नरक चतुर्दशी', 'नरक चतुर्दशी'], 'દિવાળી': ['दीपावली', 'दिवाळी (लक्ष्मीपूजन)'],
+  'મકર સંક્રાંતિ – ઉત્તરાયણ': ['मकर संक्रांति – उत्तरायण', 'मकर संक्रांत – उत्तरायण'],
+  'સંકષ્ટ ચતુર્થી': ['संकष्टी चतुर्थी', 'संकष्टी चतुर्थी'], 'સંકષ્ટ': ['संकष्टी', 'संकष्टी'], 'વિનાયક': ['विनायक', 'विनायकी'],
+  'ભાદરવી પૂનમ': ['भाद्रपद पूर्णिमा', 'भाद्रपद पौर्णिमा'], 'દિવાસો': ['आषाढ़ अमावस्या (दिवासो)', 'दीप अमावास्या'],
+  'શ્રાવણી અમાસ': ['श्रावण अमावस्या', 'पिठोरी अमावास्या'], 'મૌની અમાસ': ['मौनी अमावस्या', 'मौनी अमावास्या'],
+  'સોમવતી અમાસ': ['सोमवती अमावस्या', 'सोमवती अमावास्या'], 'શનિ અમાસ': ['शनि अमावस्या', 'शनि अमावास्या'],
+  'ગુરુ પુષ્ય યોગ': ['गुरु पुष्य योग', 'गुरुपुष्यामृत योग'], 'રવિ પુષ્ય યોગ': ['रवि पुष्य योग', 'रविपुष्यामृत योग'],
+  'જળઝીલણી': ['परिवर्तिनी (जलझूलनी)', 'परिवर्तिनी'], 'પ્રબોધિની (દેવઊઠી)': ['प्रबोधिनी (देवउठनी)', 'प्रबोधिनी (कार्तिकी)'],
+  'ઉત્પત્તિ': ['उत्पन्ना', 'उत्पत्ती'], 'પવિત્રા (પુત્રદા)': ['पवित्रा (पुत्रदा)', 'पुत्रदा'],
+  // muhurat blocks
+  'કમુરતાં (ખરમાસ)': ['खरमास', 'खरमास (धनुर्मास)'], 'હોળાષ્ટક': ['होलाष्टक', 'होलाष्टक'], 'અધિક માસ': ['अधिक मास', 'अधिक मास'],
+  'લગ્ન': ['विवाह', 'विवाह'], 'ખાતમુહૂર્ત / ભૂમિ પૂજન': ['भूमि पूजन (शिलान्यास)', 'भूमिपूजन (पायाभरणी)'],
+  // sade sati
+  'નાની પનોતી – કંટક (ચોથો શનિ)': ['ढैय्या – कंटक (चौथा शनि)', 'अडीचकी – कंटक (चौथा शनि)'],
+  'નાની પનોતી – અષ્ટમ શનિ': ['ढैय्या – अष्टम शनि', 'अडीचकी – अष्टम शनि'],
+  'સાડાસાતી કે પનોતી નથી': ['साढ़ेसाती या ढैय्या नहीं', 'साडेसाती किंवा अडीचकी नाही'],
+  'પ્રથમ ચરણ (ચઢતી)': ['प्रथम चरण (चढ़ती)', 'पहिला टप्पा (चढती)'],
+  'બીજું ચરણ (મધ્ય, સૌથી ભારે)': ['द्वितीय चरण (मध्य, सबसे भारी)', 'दुसरा टप्पा (मध्य, सर्वात कठीण)'],
+  'ત્રીજું ચરણ (ઉતરતી)': ['तृतीय चरण (उतरती)', 'तिसरा टप्पा (उतरती)'],
+  'સાડાસાતી સમયગાળો': ['साढ़ेसाती अवधि', 'साडेसाती कालावधी'], 'આગામી સાડાસાતી': ['अगली साढ़ेसाती', 'पुढील साडेसाती'],
+  'પનોતી (અઢી વર્ષ)': ['ढैय्या (ढाई वर्ष)', 'अडीचकी (अडीच वर्षे)'], 'સાડાસાતી': ['साढ़ेसाती', 'साडेसाती'], 'પનોતી': ['ढैय्या', 'अडीचकी'],
+  'ચરણ': ['चरण', 'टप्पा'], 'શનિ ગોચર': ['शनि गोचर', 'शनी गोचर'],
+  // name letters (keep letters, stop single-letter rules from touching them)
+  'અ, લ, ઈ': ['अ, ल, ई', 'अ, ल, ई'], 'બ, વ, ઉ': ['ब, व, उ', 'ब, व, उ'], 'ક, છ, ઘ': ['क, छ, घ', 'क, छ, घ'], 'ડ, હ': ['ड, ह', 'ड, ह'],
+  'મ, ટ': ['म, ट', 'म, ट'], 'પ, ઠ, ણ': ['प, ठ, ण', 'प, ठ, ण'], 'ર, ત': ['र, त', 'र, त'], 'ન, ય': ['न, य', 'न, य'],
+  'ભ, ધ, ફ, ઢ': ['भ, ध, फ, ढ', 'भ, ध, फ, ढ'], 'ખ, જ': ['ख, ज', 'ख, ज'], 'ગ, શ, સ, ષ': ['ग, श, स, ष', 'ग, श, स, ष'], 'દ, ચ, ઝ, થ': ['द, च, झ, थ', 'द, च, झ, थ'],
+  // cities
+  'અમદાવાદ': ['अहमदाबाद', 'अहमदाबाद'], 'સુરત': ['सूरत', 'सुरत'], 'જૂનાગઢ': ['जूनागढ़', 'जुनागढ'], 'મહેસાણા': ['मेहसाणा', 'मेहसाणा'],
+  'ઇન્દોર': ['इंदौर', 'इंदूर'], 'બેંગલુરુ': ['बेंगलुरु', 'बंगळुरू'], 'મુંબઈ': ['मुंबई', 'मुंबई'], 'ચેન્નઈ': ['चेन्नई', 'चेन्नई']
+};
+// short month forms used in lists
+{ const hiA = ['जन', 'फर', 'मार्च', 'अप्रै', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'], mrA = ['जाने', 'फेब्रु', 'मार्च', 'एप्रि', 'मे', 'जून', 'जुलै', 'ऑग', 'सप्टें', 'ऑक्टो', 'नोव्हें', 'डिसें'];
+  GU.gm.forEach((m, i) => { const k = m.slice(0, 4); if (!TR[k]) TR[k] = [hiA[i], mrA[i]]; }); }
+const TRK = Object.keys(TR).sort((a, b) => b.length - a.length);
+const TRX = new RegExp('(?<![\\u0A81-\\u0AE3])(' + TRK.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\u0A81-\\u0AE3])', 'g');
+const GUJ = /[\u0A80-\u0AFF]/;
+function trText(s, lang) {
+  if (!GUJ.test(s)) return s;
+  const i = lang === 'hi' ? 0 : 1;
+  s = s.replace(TRX, m => TR[m][i]).replace(/[\u0A80-\u0AFF]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x180));
+  return lang === 'hi' ? s.replace(/ळ/g, 'ल') : s;
+}
+function trDom(root) {
+  const lang = S.out; if (lang !== 'hi' && lang !== 'mr') return;
+  if (root.nodeType === 3) { if (!root.parentElement?.closest('[data-nt]')) root.nodeValue = trText(root.nodeValue, lang); return; }
+  if (root.nodeType !== 1 || root.closest('[data-nt]')) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) if (GUJ.test(n.nodeValue) && !n.parentElement.closest('[data-nt]')) n.nodeValue = trText(n.nodeValue, lang);
+  root.querySelectorAll('[aria-label],[placeholder]').forEach(e => ['aria-label', 'placeholder'].forEach(a => { const v = e.getAttribute(a); if (v && GUJ.test(v)) e.setAttribute(a, trText(v, lang)); }));
+  root.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => { const u = new URL(a.href), t = u.searchParams.get('text'); if (t && GUJ.test(t)) a.href = 'https://wa.me/?text=' + encodeURIComponent(trText(t, lang)); });
+  if (root.matches?.('a[href^="https://wa.me/"]')) trDom(root.parentElement);
+}
+new MutationObserver(ms => { if (S.out !== 'hi' && S.out !== 'mr') return; for (const m of ms) m.addedNodes.forEach(trDom); }).observe(document.body, { childList: true, subtree: true });
+
+
+// ===== Colour themes and text size =====
+const PALS = [
+  ['auto', 'આપોઆપ (ઉપકરણ મુજબ)', 'Auto (device)', ['#1a0b0e', '#fff6ee', '#ff7a1a', '#f5b942']],
+  ['maroon', 'કુમકુમ ડાર્ક', 'Kumkum dark', ['#1a0b0e', '#2b141a', '#ff7a1a', '#f5b942']],
+  ['light', 'ચંદન લાઇટ', 'Chandan light', ['#fff6ee', '#ffffff', '#d9480f', '#b7791f']],
+  ['saffron', 'કેસરી', 'Saffron', ['#fff3e0', '#fffaf3', '#e65100', '#a15c00']],
+  ['midnight', 'રાત્રિ નીલ', 'Midnight blue', ['#0d1424', '#1a2742', '#ff9f43', '#ffd479']],
+  ['tulsi', 'તુલસી લીલો', 'Tulsi green', ['#0f1a14', '#1b2f23', '#f4a62a', '#5be08f']],
+  ['contrast', 'હાઈ કોન્ટ્રાસ્ટ', 'High contrast', ['#000000', '#0a0a0a', '#ffb000', '#ffffff']]
+];
+const ZOOMS = [[0.92, 'નાનું', 'Small'], [1, 'સામાન્ય', 'Normal'], [1.12, 'મોટું', 'Large'], [1.25, 'વધુ મોટું', 'Extra large']];
+if (!S.pal) S.pal = 'maroon';
+if (!S.zoom) S.zoom = 1;
+function applyLook() {
+  const r = document.documentElement;
+  if (S.pal === 'auto') r.removeAttribute('data-pal'); else r.dataset.pal = S.pal;
+  r.style.setProperty('--z', S.zoom);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(r).getPropertyValue('--bg').trim() || '#1a0b0e';
+}
+function lookDialog() {
+  const gu = S.lang === 'gu';
+  $('dlgb').innerHTML = `<h3>${gu ? 'રંગ અને દેખાવ' : 'Colours and display'}</h3>
+  <div class="pals">${PALS.map(([k, g, e, c]) => `<button type="button" class="pal${S.pal === k ? ' on' : ''}" data-palk="${k}" aria-pressed="${S.pal === k}"><div class="pv" style="background:${c[0]}"><i style="background:${c[2]}"></i><i style="background:${c[3]}"></i><b style="background:${c[1]};border:1px solid ${c[3]}55"></b></div><span>${gu ? g : e}</span></button>`).join('')}</div>
+  <h3>${gu ? 'અક્ષરનું કદ' : 'Text size'}</h3>
+  <div class="zs">${ZOOMS.map(([z, g, e]) => `<button type="button" class="sg${S.zoom === z ? ' on' : ''}" data-zoom="${z}">${gu ? g : e}</button>`).join('')}</div>
+  <div class="btns"><button type="button" class="pb" id="cclose">${gu ? 'બંધ કરો' : 'Close'}</button></div>`;
+  if (!$('dlg').open) $('dlg').showModal();
+}
+
 // ===== Events =====
 function go(n) { S.date = n === 0 ? null : addDays(sel(), n); S.cm = null; render(); }
 document.addEventListener('click', e => {
@@ -897,6 +1118,9 @@ document.addEventListener('click', e => {
   if (b.dataset.go !== undefined) go(+b.dataset.go);
   else if (b.dataset.cm) { let [y, m] = S.cm; m += +b.dataset.cm; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } S.cm = [y, m]; render(); }
   else if (b.dataset.day) { S.date = [S.cm[0], S.cm[1], +b.dataset.day]; render(); }
+  else if (b.id === 'palb') lookDialog();
+  else if (b.dataset.palk) { S.pal = b.dataset.palk; saveS(); applyLook(); lookDialog(); }
+  else if (b.dataset.zoom) { S.zoom = +b.dataset.zoom; saveS(); applyLook(); lookDialog(); }
   else if (b.dataset.rs) { S.rashi = +b.dataset.rs; saveS(); render(); }
   else if (b.dataset.my) { S.my = (S.my || todayLocal()[0]) + +b.dataset.my; render(); }
   else if (b.dataset.mf) { S.mf = b.dataset.mf; render(); }
@@ -906,7 +1130,6 @@ document.addEventListener('click', e => {
   else if (b.dataset.jump) { S.date = b.dataset.jump.split('-').map(Number); setView('today'); }
   else if (b.dataset.view) { e.preventDefault(); setView(b.dataset.view); }
   else if (b.id === 'copyb') { navigator.clipboard?.writeText($('stext').textContent).then(() => { b.textContent = U().copied; }, () => { const r = document.createRange(); r.selectNodeContents($('stext')); getSelection().removeAllRanges(); getSelection().addRange(r); }); }
-  else if (b.id === 'langb') { S.lang = S.lang === 'gu' ? 'en' : 'gu'; saveS(); render(); }
   else if (b.id === 'csave') {
     const lat = parseFloat($('clat').value), lon = parseFloat($('clon').value), tz = parseFloat($('ctz').value);
     if (isNaN(lat) || isNaN(lon) || isNaN(tz) || Math.abs(lat) > 66 || Math.abs(lon) > 180) { $('cerr').textContent = S.lang === 'gu' ? 'સાચા આંકડા લખો' : 'Enter valid numbers'; return; }
@@ -915,6 +1138,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'dinp' && e.target.value) { S.date = e.target.value.split('-').map(Number); S.cm = null; render(); }
+  if (e.target.id === 'langs') { S.out = e.target.value; S.lang = S.out === 'en' ? 'en' : 'gu'; saveS(); render(); return; }
   if (e.target.id === 'vratc') { S.vrat = e.target.checked; saveS(); render(); }
   if (e.target.id === 'city') {
     const v = +e.target.value;
