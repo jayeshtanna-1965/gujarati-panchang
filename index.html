@@ -6,6 +6,7 @@
 <title>Gujarati Panchang</title>
 <meta name="claude:search" content="A Gujarati Panchang web app with a monthly calendar, daily tithi, nakshatra, yoga and karana, Choghadiya, Rahu Kaal, Hora, marriage and Vastu muhurat dates, Sade Sati status by rashi, and a yearly festival and vrat summary. Users pick a city, switch Gujarati, Hindi, Marathi or English, move day by day and share the day's panchang. Dark maroon and saffron look, similar to printed Gujarati panchangs and calendar apps.">
 <meta name="theme-color" content="#1a0b0e">
+<meta name="author" content="Jayesh Tanna">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -158,6 +159,8 @@ dialog::backdrop{background:#0009}
 dialog label{display:block;margin-top:10px;color:var(--mut)}dialog input{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
 dialog .btns{margin-top:16px}.err{color:var(--bad);min-height:1em;margin:6px 0 0}
 footer{max-width:1240px;margin:auto;padding:8px 16px 20px;color:var(--mut);font-size:13px}
+footer p{margin:0 0 6px}.credit{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink);font-size:14px}.credit b{color:var(--gold)}.credit svg{width:18px;height:18px;flex:none}
+.dcredit{margin:14px 0 0;color:var(--mut);font-size:13px;text-align:center}.dcredit b{color:var(--gold)}
 </style>
 <style>
 :root{--viv:#ff6fae;--gri:#2ec4b6;--bho:#d79b5e}
@@ -215,7 +218,7 @@ i.lg{display:inline-block;width:14px;height:14px;border-radius:3px}i.lg.w-ss{bac
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:2px solid var(--line)}.stack td,.stack tbody th{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before,.stack tbody th::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-weight:400}.stack tbody th{font-size:18px;color:var(--gold)}}
 </style>
 <main id="main"><p class="lead">પંચાંગ તૈયાર થાય છે…</p></main>
-<footer id="foot"></footer>
+<footer><p id="foot"></p><p class="credit" id="credit"></p></footer>
 <dialog id="dlg"><form method="dialog" id="dlgb" onsubmit="event.preventDefault()"></form></dialog>
 <script>
 {
@@ -709,6 +712,7 @@ function render() {
   $('tabs').innerHTML = TABS.map(k => `<a href="#${k}" class="tab${(GROUP[S.view] || S.view) === k ? ' on' : ''}" data-view="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg><span>${labels[k]}</span></a>`).join('');
   $('main').innerHTML = VIEWS[S.view]();
   $('foot').textContent = `${u.note} · ${loc().name} (${loc().lat.toFixed(2)}, ${loc().lon.toFixed(2)})`;
+  $('credit').innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="#ff7a1a"/><g stroke="#f5b942" stroke-width="3" stroke-linecap="round"><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M8 32l3.5-3.5M28.5 11.5L32 8"/></g></svg><span>${creditHtml()}</span>`;
 }
 const ICONS = {
   today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
@@ -942,6 +946,7 @@ const TR = {
   'અમાસ: પિતૃ તર્પણ; સોમવારે આવે તો સોમવતી અમાસ.': ['अमावस्या: पितृ तर्पण; सोमवार को हो तो सोमवती अमावस्या।', 'अमावास्या: पितृ तर्पण; सोमवारी आल्यास सोमवती अमावास्या.'],
   'પ્રદોષ: તેરસે સૂર્યાસ્ત સમયે શિવ પૂજા.': ['प्रदोष: त्रयोदशी को सूर्यास्त के समय शिव पूजा।', 'प्रदोष: त्रयोदशीला सूर्यास्ताच्या वेळी शिवपूजा.'],
   // headings and UI
+  'નિર્માણ:': ['निर्माण:', 'निर्मिती:'], 'જયેશ તન્ના': ['जयेश तन्ना', 'जयेश तन्ना'], 'AI ની મદદથી': ['AI की मदद से', 'AI च्या मदतीने'],
   'પંચાંગ એપ ઇન્સ્ટોલ કરો': ['पंचांग ऐप इंस्टॉल करें', 'पंचांग ॲप इन्स्टॉल करा'], 'હોમ સ્ક્રીન પરથી ખોલો, ઇન્ટરનેટ વગર પણ ચાલે': ['होम स्क्रीन से खोलें, बिना इंटरनेट भी चलता है', 'होम स्क्रीनवरून उघडा, इंटरनेटशिवायही चालते'],
   'ઇન્સ્ટોલ': ['इंस्टॉल', 'इन्स्टॉल'], 'કેવી રીતે?': ['कैसे?', 'कसे?'], 'iPhone પર ઇન્સ્ટોલ કરો': ['iPhone पर इंस्टॉल करें', 'iPhone वर इन्स्टॉल करा'],
   'આ પેજ': ['यह पेज', 'हे पेज'], 'માં ખોલો': ['में खोलें', 'मध्ये उघडा'], 'નીચે': ['नीचे', 'खाली'], 'બટન દબાવો': ['बटन दबाएं', 'बटण दाबा'],
@@ -1127,7 +1132,7 @@ function lookDialog() {
   <div class="pals">${PALS.map(([k, g, e, c]) => `<button type="button" class="pal${S.pal === k ? ' on' : ''}" data-palk="${k}" aria-pressed="${S.pal === k}"><div class="pv" style="background:${c[0]}"><i style="background:${c[2]}"></i><i style="background:${c[3]}"></i><b style="background:${c[1]};border:1px solid ${c[3]}55"></b></div><span>${gu ? g : e}</span></button>`).join('')}</div>
   <h3>${gu ? 'અક્ષરનું કદ' : 'Text size'}</h3>
   <div class="zs">${ZOOMS.map(([z, g, e]) => `<button type="button" class="sg${S.zoom === z ? ' on' : ''}" data-zoom="${z}">${gu ? g : e}</button>`).join('')}</div>
-  <div class="btns"><button type="button" class="pb" id="cclose">${gu ? 'બંધ કરો' : 'Close'}</button></div>`;
+  <div class="btns"><button type="button" class="pb" id="cclose">${gu ? 'બંધ કરો' : 'Close'}</button></div><p class="dcredit">${creditHtml()}</p>`;
   if (!$('dlg').open) $('dlg').showModal();
 }
 
@@ -1159,6 +1164,9 @@ addEventListener('appinstalled', () => { deferredInstall = null; $('inst').hidde
 if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').then(() => { swOk = true; showInstall(); }).catch(() => {});
 }
+
+
+const creditHtml = () => S.lang === 'gu' ? 'નિર્માણ: <b>જયેશ તન્ના</b> · AI ની મદદથી' : 'Created by <b>Jayesh Tanna</b> with the help of AI';
 
 // ===== Events =====
 function go(n) { S.date = n === 0 ? null : addDays(sel(), n); S.cm = null; render(); }
